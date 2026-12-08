@@ -25,6 +25,19 @@ export class PauseScene extends Phaser.Scene {
       .setScrollFactor(0)
       .setDepth(DEPTH.overlay - 1);
 
+    this.add.rectangle(GAME.WIDTH / 2, GAME.HEIGHT / 2, 500, 390, 0x0b1b29, 0.96)
+      .setStrokeStyle(1, 0x7ef2d0, 0.72)
+      .setDepth(DEPTH.overlay - 0.5);
+    const frame = this.add.graphics().setDepth(DEPTH.overlay - 0.25);
+    frame.lineStyle(2, 0xffd166, 0.8);
+    frame.lineBetween(230, 92, 278, 92);
+    frame.lineBetween(682, 92, 730, 92);
+    frame.lineBetween(230, 448, 278, 448);
+    frame.lineBetween(682, 448, 730, 448);
+    this.add.text(GAME.WIDTH / 2, 75, 'DECODIFY  /  SYSTEM PAUSED', {
+      fontFamily: GAME.MONO, fontSize: '10px', color: '#9fc8c5', letterSpacing: 2,
+    }).setOrigin(0.5).setDepth(DEPTH.overlay);
+
     this.add
       .text(GAME.WIDTH / 2, 112, 'PAUSED', {
         fontFamily: GAME.FONT,
@@ -40,15 +53,17 @@ export class PauseScene extends Phaser.Scene {
     new Button(this, GAME.WIDTH / 2, 196, 'RESUME EXPLORATION', {
       primary: true,
       onClick: () => this.resume(),
-    });
-    new Button(this, GAME.WIDTH / 2, 254, 'RESTART LEVEL', { onClick: () => this.restart() });
+    }).setDepth(DEPTH.overlay + 2);
+    new Button(this, GAME.WIDTH / 2, 254, 'RESTART LEVEL', { onClick: () => this.restart() })
+      .setDepth(DEPTH.overlay + 2);
     new Button(this, GAME.WIDTH / 2, 312, 'SETTINGS', {
       onClick: () => {
         this.scene.pause();
         this.scene.launch(SCENES.SETTINGS, { returnTo: SCENES.PAUSE });
       },
-    });
-    new Button(this, GAME.WIDTH / 2, 370, 'QUIT TO ROUTE SELECT', { onClick: () => this.quit() });
+    }).setDepth(DEPTH.overlay + 2);
+    new Button(this, GAME.WIDTH / 2, 370, 'QUIT TO ROUTE SELECT', { onClick: () => this.quit() })
+      .setDepth(DEPTH.overlay + 2);
 
     this.add
       .text(GAME.WIDTH / 2, 442, 'ESC / P  RESUME     R  RESTART     Q  QUIT', {

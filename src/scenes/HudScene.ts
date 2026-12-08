@@ -65,94 +65,74 @@ export class HudScene extends Phaser.Scene {
     this.levelId = data.levelId ?? gameState.currentLevelId;
     const level = getLevel(this.levelId);
 
-    this.add
-      .rectangle(0, 0, GAME.WIDTH, 54, 0x0b1220, 0.5)
-      .setOrigin(0)
-      .setScrollFactor(0)
-      .setDepth(DEPTH.hud - 1);
+    // Top HUD shell: layered glass panel, fine outline and corner accents.
+    this.add.rectangle(GAME.WIDTH / 2, 28, GAME.WIDTH - 28, 48, 0x07131c, 0.78)
+      .setScrollFactor(0).setDepth(DEPTH.hud - 2);
+    this.add.rectangle(GAME.WIDTH / 2, 28, GAME.WIDTH - 28, 48, 0x13283a, 0.72)
+      .setStrokeStyle(1, 0x7ef2d0, 0.38)
+      .setScrollFactor(0).setDepth(DEPTH.hud - 1);
+    const edge = this.add.graphics().setScrollFactor(0).setDepth(DEPTH.hud - 1);
+    edge.lineStyle(2, 0xffd166, 0.8);
+    edge.lineBetween(15, 13, 15, 43);
+    edge.lineBetween(GAME.WIDTH - 15, 13, GAME.WIDTH - 15, 43);
 
-    this.add.image(30, 27, TEX.coin).setScrollFactor(0).setDepth(DEPTH.hud);
+    // Resource cells.
+    this.add.rectangle(92, 28, 145, 34, 0x07131c, 0.52)
+      .setStrokeStyle(1, 0x58718b, 0.38).setScrollFactor(0).setDepth(DEPTH.hud);
+    this.add.image(38, 28, TEX.coin).setScale(0.9).setScrollFactor(0).setDepth(DEPTH.hud + 1);
+    this.coinsText = this.add.text(57, 28, '', {
+      fontFamily: GAME.FONT, fontSize: '17px', fontStyle: 'bold', color: '#ffe9a8',
+    }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(DEPTH.hud + 1);
 
-    this.coinsText = this.add
-      .text(48, 27, '', { fontFamily: GAME.FONT, fontSize: '18px', color: '#ffe9a8' })
-      .setOrigin(0, 0.5)
-      .setDepth(DEPTH.hud);
+    this.scoreText = this.add.text(174, 28, '', {
+      fontFamily: GAME.MONO, fontSize: '12px', color: '#dbe7ff',
+    }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(DEPTH.hud + 1);
 
-    this.scoreText = this.add
-      .text(136, 27, '', { fontFamily: GAME.MONO, fontSize: '14px', color: '#dbe7ff' })
-      .setOrigin(0, 0.5)
-      .setDepth(DEPTH.hud);
+    const levelName = level?.name ?? '';
+    this.add.text(GAME.WIDTH / 2, 19, levelName.toUpperCase(), {
+      fontFamily: GAME.FONT, fontSize: '15px', fontStyle: 'bold', color: '#f5fbff',
+      stroke: '#07131c', strokeThickness: 3,
+    }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(DEPTH.hud + 1);
+    this.add.text(GAME.WIDTH / 2, 39, `SECTOR ${String(level?.world ?? 1).padStart(2, '0')}  /  MEMORY ARCHIVE`, {
+      fontFamily: GAME.MONO, fontSize: '8px', color: '#9fc8c5', letterSpacing: 1,
+    }).setOrigin(0.5, 0).setScrollFactor(0).setDepth(DEPTH.hud + 1);
 
-    this.add
-      .text(GAME.WIDTH / 2, 16, level?.name ?? '', {
-        fontFamily: GAME.FONT,
-        fontSize: '17px',
-        color: '#ffffff',
-      })
-      .setOrigin(0.5, 0)
-      .setDepth(DEPTH.hud)
-      .setShadow(0, 2, '#00000088', 3);
+    this.fragmentsText = this.add.text(GAME.WIDTH - 286, 28, '', {
+      fontFamily: GAME.MONO, fontSize: '11px', color: '#7ef2d0',
+    }).setOrigin(0, 0.5).setScrollFactor(0).setDepth(DEPTH.hud + 1);
 
-    this.fragmentsText = this.add
-      .text(252, 27, '', { fontFamily: GAME.MONO, fontSize: '13px', color: '#7ef2d0' })
-      .setOrigin(0, 0.5)
-      .setDepth(DEPTH.hud);
+    this.dashText = this.add.text(GAME.WIDTH - 174, 28, 'DASH READY', {
+      fontFamily: GAME.MONO, fontSize: '10px', color: '#7ef2d0',
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.hud + 1);
 
-    this.livesText = this.add
-      .text(GAME.WIDTH - 62, 27, '', { fontFamily: GAME.FONT, fontSize: '20px', color: '#ff8ba5' })
-      .setOrigin(1, 0.5)
-      .setDepth(DEPTH.hud);
+    this.livesText = this.add.text(GAME.WIDTH - 75, 28, '', {
+      fontFamily: GAME.FONT, fontSize: '18px', color: '#ff8ba5',
+    }).setOrigin(1, 0.5).setScrollFactor(0).setDepth(DEPTH.hud + 1);
 
-    this.dashText = this.add
-      .text(GAME.WIDTH - 136, 27, 'DASH READY', {
-        fontFamily: GAME.MONO,
-        fontSize: '11px',
-        color: '#7ef2d0',
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.hud);
-
-    this.add
-      .text(GAME.WIDTH - 24, 27, '❚❚', {
-        fontFamily: GAME.MONO,
-        fontSize: '16px',
-        color: '#ffffff',
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.hud)
+    this.add.circle(GAME.WIDTH - 34, 28, 15, 0x07131c, 0.95)
+      .setStrokeStyle(1, 0x7ef2d0, 0.65).setScrollFactor(0).setDepth(DEPTH.hud + 1);
+    this.add.text(GAME.WIDTH - 34, 28, 'Ⅱ', {
+      fontFamily: GAME.MONO, fontSize: '14px', color: '#ffffff',
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.hud + 2)
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.pauseGame());
 
-    this.bossPanel = this.add.rectangle(GAME.WIDTH / 2, 76, 260, 14, 0x0b1220, 0.92)
-      .setStrokeStyle(1, 0xff5964, 0.75)
-      .setScrollFactor(0)
-      .setDepth(DEPTH.hud)
-      .setVisible(false);
-    this.bossFill = this.add.rectangle(GAME.WIDTH / 2 - 126, 76, 252, 8, 0xff5964, 1)
-      .setOrigin(0, 0.5)
-      .setScrollFactor(0)
-      .setDepth(DEPTH.hud + 1)
-      .setVisible(false);
-    this.bossLabel = this.add.text(GAME.WIDTH / 2, 60, 'ARCHIVE WARDEN', {
-      fontFamily: GAME.MONO, fontSize: '10px', color: '#ffd5d8',
+    this.bossPanel = this.add.rectangle(GAME.WIDTH / 2, 91, 300, 14, 0x07131c, 0.96)
+      .setStrokeStyle(1, 0xff5964, 0.85).setScrollFactor(0).setDepth(DEPTH.hud).setVisible(false);
+    this.bossFill = this.add.rectangle(GAME.WIDTH / 2 - 146, 91, 292, 7, 0xff5964, 1)
+      .setOrigin(0, 0.5).setScrollFactor(0).setDepth(DEPTH.hud + 1).setVisible(false);
+    this.bossLabel = this.add.text(GAME.WIDTH / 2, 75, 'ARCHIVE WARDEN', {
+      fontFamily: GAME.MONO, fontSize: '9px', color: '#ffd5d8',
     }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.hud + 1).setVisible(false);
 
-    this.toast = this.add
-      .text(GAME.WIDTH / 2, GAME.HEIGHT - 74, '', {
-        fontFamily: GAME.FONT,
-        fontSize: '16px',
-        color: '#ffffff',
-        backgroundColor: '#0b1220cc',
-        padding: { x: 14, y: 8 },
-        align: 'center',
-        wordWrap: { width: 620 },
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.hud)
-      .setAlpha(0);
+    this.toast = this.add.text(GAME.WIDTH / 2, GAME.HEIGHT - 70, '', {
+      fontFamily: GAME.FONT, fontSize: '15px', fontStyle: 'bold', color: '#f5fbff',
+      backgroundColor: '#07131cef', padding: { x: 18, y: 10 },
+      align: 'center', wordWrap: { width: 620 },
+    }).setOrigin(0.5).setDepth(DEPTH.hud + 2).setAlpha(0)
+      .setStroke('#7ef2d0', 0.4);
 
     this.refreshStats();
-
     this.unsubscribers.push(
       bus.on('coins:changed', () => this.refreshStats()),
       bus.on('score:changed', () => this.refreshStats()),
@@ -161,14 +141,10 @@ export class HudScene extends Phaser.Scene {
       bus.on('toast', ({ text }) => this.showToast(text)),
     );
 
-    if (level?.hint) {
-      this.time.delayedCall(400, () => this.showToast(level.hint ?? ''));
-    }
-
+    if (level?.hint) this.time.delayedCall(400, () => this.showToast(level.hint ?? ''));
     if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) {
       this.touch = new TouchControls(this);
     }
-
     this.events.once('shutdown', () => {
       this.unsubscribers.forEach((off) => off());
       this.unsubscribers = [];

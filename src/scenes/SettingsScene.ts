@@ -18,9 +18,15 @@ export class SettingsScene extends Phaser.Scene {
     this.returnTo = data.returnTo;
     audio.apply(this);
     this.add.rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x050b13, 0.9).setOrigin(0);
-    this.add.rectangle(GAME.WIDTH / 2, GAME.HEIGHT / 2, 600, 500, 0x0d1b29, 0.99)
+    this.add.rectangle(GAME.WIDTH / 2, GAME.HEIGHT / 2, 640, 510, 0x0d1b29, 0.99)
       .setStrokeStyle(1, 0x7ef2d0, 0.7);
-    this.add.rectangle(GAME.WIDTH / 2, 80, 600, 1, 0x7ef2d0, 0.45);
+    this.add.rectangle(GAME.WIDTH / 2, 80, 640, 1, 0x7ef2d0, 0.45);
+    const trim = this.add.graphics();
+    trim.lineStyle(2, 0xffd166, 0.75);
+    trim.lineBetween(168, 25, 218, 25);
+    trim.lineBetween(742, 25, 792, 25);
+    trim.lineBetween(168, 515, 218, 515);
+    trim.lineBetween(742, 515, 792, 515);
     this.add.text(GAME.WIDTH / 2, 54, 'SYSTEM CONFIGURATION', {
       fontFamily: GAME.FONT, fontSize: '31px', fontStyle: 'bold', color: '#f5fbff',
     }).setOrigin(0.5);
@@ -39,7 +45,7 @@ export class SettingsScene extends Phaser.Scene {
       { key: 'sfx', label: 'Sound effects', detail: 'Movement, pickups and feedback', y: 306 },
     ];
     for (const row of rows) {
-      this.add.rectangle(GAME.WIDTH / 2, row.y, 490, 54, 0x14283a, 0.9)
+      this.add.rectangle(GAME.WIDTH / 2, row.y, 520, 54, 0x14283a, 0.9)
         .setStrokeStyle(1, 0x456078, 0.5);
       this.add.text(265, row.y - 7, row.label, {
         fontFamily: GAME.FONT, fontSize: '16px', fontStyle: 'bold', color: '#f2f7ff',

@@ -33,6 +33,19 @@ export class ResultScene extends Phaser.Scene {
       .setOrigin(0)
       .setDepth(DEPTH.background);
 
+    this.add.rectangle(GAME.WIDTH / 2, GAME.HEIGHT / 2, 650, 450, 0x07131c, 0.62)
+      .setStrokeStyle(1, complete ? 0x7ef2d0 : 0xff737d, 0.72)
+      .setDepth(DEPTH.overlay - 1);
+    const ornament = this.add.graphics().setDepth(DEPTH.overlay - 0.5);
+    ornament.lineStyle(2, complete ? 0xffd166 : 0xff737d, 0.72);
+    ornament.lineBetween(160, 68, 240, 68);
+    ornament.lineBetween(720, 68, 800, 68);
+    ornament.lineBetween(160, 472, 240, 472);
+    ornament.lineBetween(720, 472, 800, 472);
+    this.add.text(GAME.WIDTH / 2, 75, complete ? 'MISSION REPORT  /  ARCHIVE LOGGED' : 'MISSION REPORT  /  SIGNAL LOST', {
+      fontFamily: GAME.MONO, fontSize: '10px', color: complete ? '#9fc8c5' : '#ffb4b4', letterSpacing: 2,
+    }).setOrigin(0.5).setDepth(DEPTH.overlay);
+
     this.add
       .text(GAME.WIDTH / 2, 118, complete ? 'ARCHIVE RESTORED' : 'RUN INTERRUPTED', {
         fontFamily: GAME.FONT,
@@ -95,14 +108,16 @@ export class ResultScene extends Phaser.Scene {
       new Button(this, GAME.WIDTH / 2, 392, `Next: ${next.name}`, {
         primary: true,
         onClick: () => this.startNext(next.id),
-      });
-      new Button(this, GAME.WIDTH / 2, 452, 'Retry this level', { onClick: () => this.retry() });
+      }).setDepth(DEPTH.overlay + 2);
+      new Button(this, GAME.WIDTH / 2, 452, 'Retry this level', { onClick: () => this.retry() })
+        .setDepth(DEPTH.overlay + 2);
     } else {
       new Button(this, GAME.WIDTH / 2, 392, complete ? 'Back to level select' : 'Try again', {
         primary: !complete,
         onClick: () => (complete ? this.toSelect() : this.retry()),
-      });
-      new Button(this, GAME.WIDTH / 2, 452, 'Level select', { onClick: () => this.toSelect() });
+      }).setDepth(DEPTH.overlay + 2);
+      new Button(this, GAME.WIDTH / 2, 452, 'Level select', { onClick: () => this.toSelect() })
+        .setDepth(DEPTH.overlay + 2);
     }
 
     this.add
