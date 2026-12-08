@@ -12,6 +12,7 @@ import type { MovingPlatform } from '@/entities/MovingPlatform';
 import type { Npc } from '@/entities/Npc';
 import type { Player } from '@/entities/Player';
 import type { Spring } from '@/entities/Spring';
+import type { MemoryAnchor } from '@/entities/MemoryAnchor';
 import { getLevel, nextLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
@@ -27,10 +28,13 @@ export interface WorldGroups {
   springs: Phaser.Physics.Arcade.StaticGroup;
   hazards: Phaser.Physics.Arcade.StaticGroup;
   platforms: Phaser.Physics.Arcade.Group;
+  anchors: Phaser.Physics.Arcade.StaticGroup;
 }
 
 interface GameSceneData {
   levelId?: string;
+  respawnX?: number;
+  respawnY?: number;
 }
 
 /**
@@ -51,6 +55,7 @@ export class GameScene extends Phaser.Scene {
   private tuning?: TuningPanel;
   /** Last-seen platform positions, so we can compute their per-frame motion. */
   private platformPrev = new Map<MovingPlatform, { x: number; y: number }>();
+  private respawn?: { x: number; y: number };
 
   constructor() {
     super(SCENES.GAME);
@@ -67,6 +72,10 @@ export class GameScene extends Phaser.Scene {
     this.levelDef = def;
     this.finished = false;
     this.dying = false;
+    this.respawn =
+      typeof data.respawnX === 'number' && typeof data.respawnY === 'number'
+        ? { x: data.respawnX, y: data.respawnY }
+        : undefined;
     this.platformPrev.clear();
     gameState.startLevel(def.id);
     input.clearTransient();
@@ -83,13 +92,15 @@ export class GameScene extends Phaser.Scene {
       springs: this.physics.add.staticGroup(),
       hazards: this.physics.add.staticGroup(),
       platforms: this.physics.add.group({ allowGravity: false }),
+      anchors: this.physics.add.staticGroup(),
     };
 
     this.level = new LevelManager(this, def);
     this.level.build();
 
     const spawn = this.level.tileToWorld(def.playerStart.x, def.playerStart.y);
-    this.player = createPlayer(this, spawn.x, spawn.y);
+    const playerSpawn = this.respawn ?? spawn;
+    this.player = createPlayer(this, playerSpawn.x, playerSpawn.y);
 
     this.setupCamera();
     this.setupCollisions();
@@ -170,6 +181,10 @@ export class GameScene extends Phaser.Scene {
       (object as Npc).talk(this.time.now);
     });
 
+    this.physics.add.overlap(this.player, this.groups.anchors, (_p, object) => {
+      this.handleMemoryAnchor(object as MemoryAnchor);
+    });
+
     if (this.level.goal) {
       this.physics.add.overlap(this.player, this.level.goal, () => {
         this.completeLevel();
@@ -228,6 +243,15 @@ export class GameScene extends Phaser.Scene {
     this.burst(spring.x, spring.y - 8, 0xff8ba5, 6);
   }
 
+  private handleMemoryAnchor(anchor: MemoryAnchor): void {
+    if (!anchor.activate()) return;
+
+    this.respawn = { x: anchor.x, y: anchor.y - 24 };
+    bus.emit('toast', { text: 'Memory Anchor restored' });
+    this.cameras.main.flash(180, 126, 242, 208);
+    this.burst(anchor.x, anchor.y, 0x7ef2d0, 14);
+  }
+
   /* ------------------------------------------------------------- state */
 
   private killPlayer(): void {
@@ -239,7 +263,13 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.shake(140, 0.009);
 
     this.time.delayedCall(780, () => {
-      if (alive) this.scene.restart({ levelId: this.levelDef.id });
+      if (alive) {
+        this.scene.restart({
+          levelId: this.levelDef.id,
+          respawnX: this.respawn?.x,
+          respawnY: this.respawn?.y,
+        });
+      }
       else this.gameOver();
     });
   }

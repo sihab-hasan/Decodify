@@ -42,6 +42,7 @@
     { "type": "enemy.needlewing", "x": 30, "y": 8, "range": 48, "speed": 1.6, "phase": 0 },
     { "type": "hazard.fraybulb", "x": 34, "y": 13, "inactiveMs": 800, "warningMs": 500, "activeMs": 900, "phaseMs": 400 },
     { "type": "platform.moving", "x": 28, "y": 12, "dx": 5, "dy": -2, "speed": 90 },
+    { "type": "checkpoint.memory", "x": 26, "y": 13 },
     { "type": "goal", "x": 45, "y": 13 }
   ]
 }

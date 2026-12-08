@@ -24,6 +24,7 @@ export const TEX = {
   platform: 'platform',
   needlewing: 'needlewing',
   frayBulb: 'fray-bulb',
+  memoryAnchor: 'memory-anchor',
   particle: 'particle',
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
@@ -369,6 +370,28 @@ function drawFrayBulb(ctx: Ctx): void {
   ctx.fill();
 }
 
+function drawMemoryAnchor(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  ctx.fillStyle = '#183747';
+  rounded(ctx, 6, 7, 20, 22, 8);
+  ctx.fill();
+  ctx.fillStyle = '#7ef2d0';
+  rounded(ctx, 9, 11, 14, 14, 6);
+  ctx.fill();
+  ctx.fillStyle = '#2f9b9b';
+  circle(ctx, 16, 18, 4);
+  ctx.fill();
+  ctx.fillStyle = '#fff6d6';
+  circle(ctx, 15, 16, 2);
+  ctx.fill();
+  ctx.strokeStyle = '#ffd166';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(16, 7);
+  ctx.lineTo(16, 3);
+  ctx.stroke();
+}
+
 function drawHero(ctx: Ctx): void {
   const ink = '#241a12';
   const body = '#f7a83c';
@@ -497,6 +520,7 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.platform, 96, 24, drawPlatform);
   makeCanvas(scene, TEX.needlewing, 32, 32, drawNeedlewing);
   makeCanvas(scene, TEX.frayBulb, 32, 32, drawFrayBulb);
+  makeCanvas(scene, TEX.memoryAnchor, 32, 32, drawMemoryAnchor);
   makeCanvas(scene, TEX.coin, 24, 24, drawCoin);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);

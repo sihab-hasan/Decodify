@@ -128,6 +128,74 @@ test('Seed Archive levels boot with the enemy cast', async ({ page }) => {
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
+test('Memory Anchor activates and becomes the death respawn', async ({ page }) => {
+  const errors = collectErrors(page);
+
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'decodify.save.v1',
+      JSON.stringify({ version: 1, unlocked: ['1-1', '1-2', '1-3', '1-4'], best: {} }),
+    );
+  });
+  await page.reload();
+  await bootToTitle(page);
+
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Digit4');
+  await page.waitForTimeout(700);
+
+  await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    const anchor = scene.groups.anchors.getChildren()[0];
+    scene.player.body.reset(anchor.x, anchor.y - 30);
+  });
+  await page.waitForTimeout(250);
+
+  const activated = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    return {
+      active: scene.respawn != null,
+      respawnX: scene.respawn?.x ?? null,
+    };
+  });
+
+  expect(activated.active).toBe(true);
+  expect(activated.respawnX).not.toBeNull();
+
+  await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    scene.player.body.reset(scene.player.x, scene.level.heightPx + 200);
+  });
+
+  await page.waitForFunction(
+    () => {
+      const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+      const scene = game.scene.getScene('Game');
+      return game.scene.isActive('Game') && scene?.respawn != null;
+    },
+    null,
+    { timeout: 8000 },
+  );
+
+  await page.waitForTimeout(900);
+  const respawned = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    return {
+      x: scene.player.x,
+      respawnX: scene.respawn?.x ?? null,
+    };
+  });
+
+  expect(Math.abs(respawned.x - (respawned.respawnX ?? 0))).toBeLessThan(80);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
 test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page }) => {
   const errors = collectErrors(page);
   await bootToLevel(page);

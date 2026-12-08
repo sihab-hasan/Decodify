@@ -6,6 +6,7 @@ import { Npc } from '@/entities/Npc';
 import { Walker } from '@/entities/enemies/Walker';
 import { Needlewing } from '@/entities/enemies/Needlewing';
 import { FrayBulb } from '@/entities/FrayBulb';
+import { MemoryAnchor } from '@/entities/MemoryAnchor';
 
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
@@ -44,6 +45,10 @@ registerEntity('hazard.fraybulb', (scene, spec) =>
     activeMs: Number(spec.activeMs ?? 900),
     phaseMs: Number(spec.phaseMs ?? 0),
   }),
+);
+
+registerEntity('checkpoint.memory', (scene, spec) =>
+  new MemoryAnchor(scene, spec.x, spec.y),
 );
 
 registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
