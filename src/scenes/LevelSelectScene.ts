@@ -31,7 +31,7 @@ export class LevelSelectScene extends Phaser.Scene {
     createBackground(this, theme, GAME.WIDTH);
 
     this.add
-      .text(GAME.WIDTH / 2, 64, 'Choose a Level', {
+      .text(GAME.WIDTH / 2, 64, 'Archive Routes', {
         fontFamily: GAME.FONT,
         fontSize: '42px',
         fontStyle: 'bold',
@@ -42,7 +42,7 @@ export class LevelSelectScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(GAME.WIDTH / 2, 106, 'Beat a level to unlock the next one', {
+      .text(GAME.WIDTH / 2, 106, 'Restore a sector to open the next route', {
         fontFamily: GAME.FONT,
         fontSize: '16px',
         color: '#e6f0ff',

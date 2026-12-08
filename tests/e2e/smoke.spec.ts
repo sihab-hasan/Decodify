@@ -64,6 +64,37 @@ test('boots, starts 1-1, and survives movement input', async ({ page }) => {
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
+test('dash accelerates the player in the facing direction', async ({ page }) => {
+  const errors = collectErrors(page);
+  await bootToLevel(page);
+
+  await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    scene.player.body.setVelocity(0, 0);
+  });
+
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(100);
+  await page.keyboard.press('Shift');
+  await page.waitForTimeout(60);
+
+  const dash = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    return {
+      vx: scene.player.body.velocity.x,
+      dashing: scene.player.isDashing,
+    };
+  });
+
+  await page.keyboard.up('ArrowRight');
+
+  expect(dash.dashing).toBe(true);
+  expect(dash.vx).toBeGreaterThan(400);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
 test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page }) => {
   const errors = collectErrors(page);
   await bootToLevel(page);

@@ -38,6 +38,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private jumpCutDone = true;
   private invulnUntil = 0;
   private facing = 1;
+  private dashUntil = 0;
+  private dashCooldownUntil = 0;
+  private dashAirAvailable = true;
 
   constructor(scene: Phaser.Scene, x: number, y: number, spec: PlayerSpec) {
     super(scene, x, y, spec.texture, spec.anims.idle[0] ?? 0);
@@ -58,6 +61,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     return this.facing;
   }
 
+  get isDashing(): boolean {
+    return this.scene.time.now < this.dashUntil;
+  }
+
+  dashReady(time: number): boolean {
+    return time >= this.dashCooldownUntil;
+  }
+
   isInvulnerable(time: number): boolean {
     return time < this.invulnUntil;
   }
@@ -67,6 +78,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     const dt = Math.min(delta, 40) / 1000;
     const onGround = this.body.blocked.down;
+    if (onGround) this.dashAirAvailable = true;
 
     // Terminal velocity is enforced here so the tuning panel can change it.
     this.body.setMaxVelocity(TUNING.maxRun * 2.2, TUNING.maxFall);
@@ -76,15 +88,30 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (input.consumeJump()) this.buffer = TUNING.jumpBufferMs;
     else this.buffer = Math.max(0, this.buffer - delta);
 
-    // --- horizontal movement -------------------------------------------
     const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
-    const target = dir * TUNING.maxRun;
-    const accel = onGround ? (dir !== 0 ? TUNING.runAccel : TUNING.runDecel) : TUNING.airAccel;
-    this.body.setVelocityX(approach(this.body.velocity.x, target, accel * dt));
-
     if (dir !== 0) {
       this.facing = dir;
       this.setFlipX(dir < 0);
+    }
+
+    // --- directional dash -----------------------------------------------
+    if (input.consumeDash()) {
+      const canDash = onGround || this.dashAirAvailable;
+      if (time >= this.dashCooldownUntil && canDash) {
+        this.dashUntil = time + TUNING.dashDurationMs;
+        this.dashCooldownUntil = time + TUNING.dashCooldownMs;
+        if (!onGround) this.dashAirAvailable = false;
+        this.body.setVelocityY(0);
+      }
+    }
+
+    // --- horizontal movement -------------------------------------------
+    const target = dir * TUNING.maxRun;
+    const accel = onGround ? (dir !== 0 ? TUNING.runAccel : TUNING.runDecel) : TUNING.airAccel;
+    if (time < this.dashUntil) {
+      this.body.setVelocityX(this.facing * TUNING.dashSpeed);
+    } else {
+      this.body.setVelocityX(approach(this.body.velocity.x, target, accel * dt));
     }
 
     // --- jump ------------------------------------------------------------
@@ -110,7 +137,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
 
     // --- animation -------------------------------------------------------
     const vx = Math.abs(this.body.velocity.x);
-    if (!onGround) {
+    if (this.isDashing) {
+      this.play(PLAYER_ANIM.jump, true);
+    } else if (!onGround) {
       this.play(this.body.velocity.y < 0 ? PLAYER_ANIM.jump : PLAYER_ANIM.fall, true);
     } else if (vx > 18) {
       this.play(PLAYER_ANIM.run, true);
