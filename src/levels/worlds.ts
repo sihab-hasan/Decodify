@@ -2,6 +2,8 @@ import level11 from './world1/1-1.json';
 import level12 from './world1/1-2.json';
 import level13 from './world1/1-3.json';
 import level14 from './world1/1-4.json';
+import level21 from './world2/2-1.json';
+import level22 from './world2/2-2.json';
 import type { LevelDef } from '@/types';
 
 /**
@@ -30,6 +32,14 @@ export const WORLDS: World[] = [
       level12 as unknown as LevelDef,
       level13 as unknown as LevelDef,
       level14 as unknown as LevelDef,
+    ],
+  },
+  {
+    id: 2,
+    name: 'Voltage Vault',
+    levels: [
+      level21 as unknown as LevelDef,
+      level22 as unknown as LevelDef,
     ],
   },
 ];

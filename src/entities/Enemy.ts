@@ -14,6 +14,9 @@ export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
 
   alive = true;
   points = 100;
+  /** Whether the enemy has a special front/rear interaction rule. */
+  canDefeatFromStomp = true;
+  canDefeatFromDash = true;
   /** How fast the enemy patrols, px/s. */
   speed = 60;
 

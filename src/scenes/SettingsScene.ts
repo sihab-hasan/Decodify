@@ -1,0 +1,103 @@
+import Phaser from 'phaser';
+import { GAME, SCENES } from '@/config/game';
+import { audio, type AudioCategory } from '@/systems/AudioManager';
+import { Button } from '@/ui/Button';
+
+export class SettingsScene extends Phaser.Scene {
+  private values!: Record<'master' | AudioCategory, Phaser.GameObjects.Text>;
+  private muteLabel!: Phaser.GameObjects.Text;
+
+  constructor() {
+    super(SCENES.SETTINGS);
+  }
+
+  create(): void {
+    audio.apply(this);
+    this.add.rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x05080d, 0.86).setOrigin(0);
+    this.add
+      .rectangle(GAME.WIDTH / 2, GAME.HEIGHT / 2, 520, 400, 0x101a28, 0.98)
+      .setStrokeStyle(2, 0x7ef2d0, 0.7);
+    this.add
+      .text(GAME.WIDTH / 2, 112, 'SETTINGS', {
+        fontFamily: GAME.FONT,
+        fontSize: '38px',
+        fontStyle: 'bold',
+        color: '#ffffff',
+      })
+      .setOrigin(0.5);
+
+    this.values = {
+      master: this.add.text(0, 0, '', this.valueStyle()).setOrigin(0.5),
+      music: this.add.text(0, 0, '', this.valueStyle()).setOrigin(0.5),
+      sfx: this.add.text(0, 0, '', this.valueStyle()).setOrigin(0.5),
+    };
+    const rows: Array<{ key: 'master' | AudioCategory; label: string; y: number }> = [
+      { key: 'master', label: 'Master volume', y: 198 },
+      { key: 'music', label: 'Music volume', y: 258 },
+      { key: 'sfx', label: 'Sound effects', y: 318 },
+    ];
+
+    for (const row of rows) {
+      this.add
+        .text(300, row.y, row.label, {
+          fontFamily: GAME.FONT,
+          fontSize: '18px',
+          color: '#dbe7ff',
+        })
+        .setOrigin(0, 0.5);
+      this.values[row.key].setPosition(595, row.y);
+      new Button(this, 660, row.y, '−', {
+        width: 42,
+        height: 38,
+        onClick: () => this.adjust(row.key, -0.1),
+      });
+      new Button(this, 714, row.y, '+', {
+        width: 42,
+        height: 38,
+        onClick: () => this.adjust(row.key, 0.1),
+      });
+    }
+
+    this.muteLabel = this.add
+      .text(GAME.WIDTH / 2, 374, '', {
+        fontFamily: GAME.FONT,
+        fontSize: '16px',
+        color: '#ffd166',
+      })
+      .setOrigin(0.5);
+    new Button(this, GAME.WIDTH / 2, 414, 'Toggle mute', {
+      width: 180,
+      height: 40,
+      onClick: () => {
+        audio.setMuted(!audio.settings.muted, this);
+        this.refresh();
+      },
+    });
+    new Button(this, GAME.WIDTH / 2, 468, 'Back', {
+      width: 180,
+      height: 40,
+      primary: true,
+      onClick: () => this.scene.stop(),
+    });
+
+    this.refresh();
+    this.input.keyboard?.on('keydown-ESC', () => this.scene.stop());
+  }
+
+  private valueStyle(): Phaser.Types.GameObjects.Text.TextStyle {
+    return { fontFamily: GAME.MONO, fontSize: '16px', color: '#b7f0c8' };
+  }
+
+  private adjust(category: 'master' | AudioCategory, amount: number): void {
+    audio.setVolume(category, audio.settings[category] + amount, this);
+    this.refresh();
+  }
+
+  private refresh(): void {
+    const settings = audio.settings;
+    for (const key of ['master', 'music', 'sfx'] as const) {
+      this.values[key].setText(`${Math.round(settings[key] * 100)}%`);
+    }
+    this.muteLabel.setText(`Audio is ${settings.muted ? 'muted' : 'on'}`);
+  }
+}

@@ -7,6 +7,7 @@ import { createBackground } from '@/core/background';
 import { createGameTextures } from '@/core/textures';
 import { PLAYER_SPEC } from '@/content/player';
 import { save } from '@/systems/SaveManager';
+import { Button } from '@/ui/Button';
 
 /**
  * Boot: build the generated art and restore tuning, then move on.
@@ -81,6 +82,8 @@ export class TitleScene extends Phaser.Scene {
   }
 
   create(): void {
+    // Audio settings are restored before the first scene can play sounds.
+    // AudioManager applies them when a scene requests audio.
     const theme = resolveTheme('meadow');
     createBackground(this, theme, GAME.WIDTH);
 
@@ -143,6 +146,18 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setShadow(0, 3, '#00000066', 6);
 
+    new Button(this, centerX, 452, 'Play', {
+      primary: true,
+      width: 170,
+      height: 42,
+      onClick: () => this.play(),
+    });
+    new Button(this, GAME.WIDTH - 110, GAME.HEIGHT - 34, 'Settings', {
+      width: 150,
+      height: 38,
+      onClick: () => this.scene.launch(SCENES.SETTINGS),
+    });
+
     this.add
       .text(
         centerX,
@@ -166,7 +181,6 @@ export class TitleScene extends Phaser.Scene {
 
     this.input.keyboard?.on('keydown-ENTER', () => this.play());
     this.input.keyboard?.on('keydown-SPACE', () => this.play());
-    this.input.once('pointerdown', () => this.play());
     this.input.keyboard?.on('keydown-R', () => this.resetProgress());
   }
 

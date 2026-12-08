@@ -60,6 +60,14 @@ The following work is already implemented and verified:
 - [x] Archive-oriented title and level identity
 - [x] KIP and Rattlebit palette direction
 - [x] Unit tests and browser dash test
+- [x] Seed Archive levels 1-1 through 1-4
+- [x] Needlewing and Fray Bulb enemy implementations
+- [x] Memory Anchor checkpoint implementation
+- [x] Shield Mite guarded and staggered implementation
+- [x] Voltage Vault levels 2-1 Pulse Chamber and 2-2 Split Circuit
+- [ ] Broken Core level 3-1 Last Memory
+- [ ] Broken Core level 3-2 Core Warden
+- [ ] Archive Warden encounter
 
 Never revert these working foundation changes.
 
@@ -68,9 +76,8 @@ Never revert these working foundation changes.
 - [ ] Verify the gameplay impact of dash values by real play
 - [ ] Add landing, dash and death game feel
 - [ ] Replace remaining starter/workshop wording outside the title
-- [ ] Create the remaining authored levels
-- [ ] Add the enemy cast
-- [ ] Add Memory Anchors
+- [ ] Create the final Broken Core levels
+- [ ] Complete enemy behavioral visual polish
 - [ ] Add title, menu and settings presentation
 - [ ] Add audio and persistent settings
 - [ ] Add a validated runtime AI feature

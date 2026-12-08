@@ -13,6 +13,8 @@ import type { Npc } from '@/entities/Npc';
 import type { Player } from '@/entities/Player';
 import type { Spring } from '@/entities/Spring';
 import type { MemoryAnchor } from '@/entities/MemoryAnchor';
+import { ShieldMite } from '@/entities/enemies/ShieldMite';
+import { ArchiveWarden } from '@/entities/enemies/ArchiveWarden';
 import { getLevel, nextLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { input } from '@/systems/InputManager';
@@ -217,8 +219,64 @@ export class GameScene extends Phaser.Scene {
 
     const player = this.player;
     const stomping = player.body.velocity.y > 40 && player.body.bottom <= enemy.body.top + 18;
-
     const dashing = player.isDashing;
+
+    if (enemy instanceof ArchiveWarden) {
+      if ((stomping || dashing) && enemy.isVulnerable) {
+        const remainingHealth = enemy.takeHit(this.time.now);
+        if (dashing) player.bounce(260);
+        else player.bounce();
+        this.burst(enemy.x, enemy.y, 0x7ef2d0, 10);
+        this.cameras.main.shake(60, 0.003);
+        if (remainingHealth <= 0) {
+          enemy.kill();
+          gameState.addScore(enemy.points);
+          this.burst(enemy.x, enemy.y, 0xffd166, 18);
+          this.cameras.main.shake(150, 0.008);
+        }
+        return;
+      }
+
+      if (!player.hurt(enemy.x, this.time.now)) return;
+      this.burst(player.x, player.y, 0xff6b6b, 5);
+      if (!gameState.loseLife()) this.gameOver();
+      return;
+    }
+
+    if (enemy instanceof ShieldMite) {
+      const frontContact = enemy.hitFromFront(player.x);
+
+      if (enemy.isStaggered) {
+        if (stomping || dashing) {
+          enemy.kill();
+          player.bounce();
+          gameState.addScore(enemy.points);
+          this.burst(enemy.x, enemy.y, 0xffd166, 10);
+          this.cameras.main.shake(70, 0.0035);
+        }
+        return;
+      }
+
+      if (dashing && !frontContact) {
+        enemy.stagger(this.time.now);
+        player.bounce(260);
+        this.burst(enemy.x, enemy.y, 0xffd166, 8);
+        this.cameras.main.shake(55, 0.0028);
+        return;
+      }
+
+      if (stomping && !frontContact) {
+        enemy.stagger(this.time.now);
+        player.bounce();
+        this.burst(enemy.x, enemy.y, 0xffd166, 8);
+        return;
+      }
+
+      if (!player.hurt(enemy.x, this.time.now)) return;
+      this.burst(player.x, player.y, 0xff6b6b, 5);
+      if (!gameState.loseLife()) this.gameOver();
+      return;
+    }
 
     if (stomping || dashing) {
       enemy.kill();
