@@ -1,214 +1,130 @@
 # Decodify: Restore the Living Archive
 
-Decodify is an original 2D Phaser 3 + TypeScript platform adventure set inside
-the Living Archive. Restore corrupted sectors, cross the Fray and recover the
-signal beacons with KIP.
+Decodify is an original 2D Phaser 3 + TypeScript platform adventure set inside a living machine archive. The courier KIP traverses corrupted sectors, restores memory signals and opens routes to the Broken Core.
 
-Two levels, three lives, coins, stompable enemies, springs, moving platforms,
-NPCs with dialogue, a level validator, and a live physics tuning panel.
+Two levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
 
-> **Design rule:** every feature is either _data_ (JSON) or _one small file_ you
-> can point at. There is no engine to learn beyond Phaser's basics.
+## Prerequisites and quickstart
+
+Install **Node 22.12+ LTS** before the hackathon starts (`node -v` to verify).
 
 ```bash
-# Requires Node 22.12+ (22 LTS or 24 LTS recommended)
 npm install
 npm run dev
 ```
 
-Open the printed URL, press **Enter**, press **Enter** again, and play.
-
----
+On Windows PowerShell, if `npm` fails with a script execution policy error, run `npm.cmd` (or use Command Prompt or Git Bash). Open the printed URL, press Enter twice, and play.
 
 ## Keep the name
 
-The game is called **Decodify**. Leave the name as it is.
-
-Change the levels, the hero, the story, the art, the music — change everything
-else. But the title screen, the browser tab, this README heading, and the
-`package.json` name must keep saying **Decodify**. Everyone is building on the
-same workshop baseline, and judging compares like with like.
-
----
+The game must remain named **Decodify** across the title screen, browser tab (`index.html`), this README heading, and `package.json`. Change the levels, hero, story, mechanics, art, and audio, but keep the name so judging compares every team against the same baseline.
 
 ## Controls
 
-| Action               | Keys                          |
-| -------------------- | ----------------------------- |
-| Move                 | `A` / `D` or `←` / `→`        |
-| Jump                 | `Space`, `W`, `Z`, or `↑`     |
-| Dash                 | `Shift` or `X`                |
-| Pause                | `Esc` or `P`                  |
-| Restart level        | `R`                           |
-| Tuning panel         | `~` (backtick)                |
+| Action | Keys |
+| :--- | :--- |
+| Move | `A` / `D` or Left / Right |
+| Jump | `Space`, `W`, `Z`, or Up |
+| Dash | `Shift` or `X` |
+| Pause | `Esc` or `P` |
+| Restart level | `R` |
+| Unlock all levels (Level Select) | `U` |
+| Tuning panel | `~` (backtick) |
 | Erase saved progress | `R` twice on the title screen |
 
-Touch devices get on-screen buttons automatically.
+Touch devices get on-screen controls automatically. The base game ships silent on purpose; adding sound and music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
 
-The base game ships **silent** on purpose. Adding sound, SFX, and music is a
-participant challenge, not a missing file — see
-[docs/CHALLENGES.md](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
+## Hackathon rules and judging
 
----
+- **Time and cutoff:** 5 hours. The top 50 teams qualify for the Onsite Final.
+- **AI coding assistants:** Cursor, Copilot, Claude, Codex, and similar tools are allowed. Test and understand every change you submit.
+- **Originality rule:** Copying tutorial examples from [docs/CHALLENGES.md](docs/CHALLENGES.md) (`Bouncer`, `Gem`, `npc.keeper`) unchanged only meets the minimum `R3`/`R4` baseline. High Creativity scores require original mechanics, enemies, level design, or visual identity.
+- **Deliverables:** Your GitHub repository (or project folder), a **2 to 5 minute demo or explanatory video** showing your changes and gameplay, and a short change summary in your README (plus offline AI proof if you implement the AI track; a live URL is optional).
+
+### Scoring rubric (100% Base + Up to 15% Bonus)
+
+| Criterion | Weight | What judges look for |
+| :--- | :---: | :--- |
+| Gameplay and Fun | 30% | Playable, readable, fair progression, enjoyable for a first-time player |
+| Technical Execution | 25% | Clean data-driven code, zero console errors, passes `npm run check` |
+| Creativity and Identity | 25% | Original mechanics, enemies, level ideas, art, or theme |
+| Craft and Polish | 20% | Controls, visual readability, juice, feedback, audio |
+| AI Integration (Optional Bonus) | Up to +15% | Runtime AI feature (dialogue, levels, cast) with graceful offline fallback |
+
+A strong non-AI game competes at full 100% weight. If you add AI, the game must still boot and finish with the AI gateway switched off.
 
 ## What is in the box
 
-- **1-1 “First Steps”** — movement, jumping, coins, and stompable enemies.
-- **1-2 “The Toolkit”** — springs, spikes, a moving platform, and an NPC.
-- **`_template.json`** — copy this to start a new level.
-- **Generated art** — every sprite, tile, and particle is drawn with canvas at
-  boot, so there are no assets to download, attribute, or break.
-- **Demo character art** — `public/assets/demo-hero.png`, `demo-npc.png`, and
-  `demo-enemy.png` are ready-to-load examples with an annotated guide in
-  [docs/CHARACTERS.md](docs/CHARACTERS.md).
-- **A tuning panel** — change gravity, jump height, acceleration, and more while
-  playing; values persist until you reset them.
-- **A level validator** — `npm run validate` catches ragged maps, unknown
-  legend characters, spawns inside walls, and levels with no goal.
-- **Tests** — unit tests for pure logic, plus Playwright smoke tests that boot
-  the built game, play, complete a level, and start the next one.
-- **An optional AI seam** — a small, unused-by-default client and a dev proxy
-  for [FreeLLMAPI](https://freellmapi.co), a local OpenAI-compatible gateway.
-  The base game never needs it, but the advanced challenge does.
-
----
-
-## Add AI — the big judging advantage
-
-**Projects that ship a real AI feature have a decisive edge in judging.**
-Anyone can add a level or a sprite. A game whose levels, NPCs, or dialogue are
-generated live by a model is doing something the other teams are not.
-
-The kit is ready for it:
-
-- `src/ai/client.ts` — a tiny, typed OpenAI-compatible client (`ask`,
-  `askJson`, `askLines`) that returns `null` on every failure.
-- `.env.example` — copy to `.env.local`; the base URL and key stay out of git.
-- `vite.config.ts` — a `/llm` dev proxy so the browser can reach a local
-  gateway without CORS.
-- `registerLevel()` — register a generated `LevelDef` and start it immediately.
-- `Npc.setLines()` — swap generated dialogue over hand-written fallback lines.
-
-Start at **[docs/AI.md](docs/AI.md)**. It walks through setup, prompts,
-validation, graceful offline fallback, and the three highest-scoring demos:
-**dynamic levels, dynamic NPCs, and dynamic dialogue**.
-
-> The rule that keeps this safe: the game must play perfectly with the gateway
-> switched off. AI adds something; it never gates the main path.
-
----
+- **1-1 "Awakening"**, **1-2 "Signal Crossing"**, **1-3 "First Gate"**, and **1-4 "Frayed Roots"**, plus `_template.json` for new levels.
+- **Dash** for ground and one-air movement, with keyboard and touch controls.
+- **Memory Anchors** that preserve a safe respawn position within a level.
+- **Needlewing and Fray Bulb** enemies with distinct movement and hazard behavior.
+- **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
+- **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
+- **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
+- **Unit and E2E tests** via Vitest and Playwright (`tests/`).
+- **Optional AI seam** in `src/ai/client.ts` (`ask`, `askJson`, `askLines`, `25 s` timeout) wired through Vite's `/llm` dev proxy for FreeLLMAPI or any OpenAI-compatible `/v1` endpoint. Read [docs/AI.md](docs/AI.md) before using it.
 
 ## Project map
 
-```
+```text
 src/
   main.ts                 Phaser config + scene list
   types.ts                shared, Phaser-free data types
-  ai/
-    client.ts             optional OpenAI-compatible client (unused by default)
+  ai/client.ts            optional OpenAI-compatible client (unused by default)
   config/                 game size, depth, physics tuning, themes
   core/                   event bus, entity registry, procedural art, animations
-  content/                ← YOUR CONTENT LIVES HERE
-    index.ts              object type registrations (enemies, NPCs, items)
-    player.ts             hero spec + factory
-  data/legend.ts          map-character → tile-kind rules
-  entities/               Player, Enemy base, Walker, Coin, Npc, Goal, …
-  levels/
-    worlds.ts             the level list + runtime level registry
-    world1/*.json         level data
+  content/                hero spec + custom entity registrations
+  data/legend.ts          map character -> tile kind rules
+  entities/               Player, Enemy, Walker, Coin, Npc, Goal, MovingPlatform
+  levels/                 worlds.ts + world1/*.json
   scenes/                 Boot, Title, LevelSelect, Game, HUD, Pause, Result
   systems/                input, save, run state, level builder
   ui/                     Button, TuningPanel, TouchControls
   utils/                  math, level validation
 public/
-  assets/                 ← YOUR CHARACTER ART GOES HERE
-  audio/                  optional sound (challenge 11)
-scripts/validate-levels.ts
-tests/unit/               Vitest
-tests/e2e/                Playwright smoke test
-docs/                     the guides, starting with CHALLENGES.md
+  assets/                 custom character PNGs
+  audio/                  optional sound files (Challenge 11)
+scripts/
+  validate-levels.ts      level JSON validator
+  verify-submission.ts    one-command pre-submission check (npm run check)
+docs/                     CHALLENGES.md, CHARACTERS.md, AI.md, EXTENDING.md, LEVEL_FORMAT.md, TUNING.md, ASSETS.md, Decodify_Problem_Statement.pdf
 ```
-
----
 
 ## Common tasks
 
-| I want to…                | Do this                                                                  |
-| ------------------------- | ------------------------------------------------------------------------ |
-| Draw a character          | Put art in `public/assets/`, load it, point a texture key at it          |
-| Change the hero's look    | Draw a 256×32 sheet and point `PLAYER_SPEC.texture` at it                |
-| Change how the hero moves | Subclass `Player` and return it from `createPlayer`                      |
-| Add an NPC                | Add an object with `"type": "npc.keeper"` to a level, or register a type |
-| Add an enemy              | Copy `Walker`, change its `tick()`, register one line                    |
-| Add a level               | Copy `_template.json`, import it, add it to a world                      |
-| Change the feel           | Press `~` and drag the numbers, then copy them into `config/physics.ts`  |
-| Change the colours        | Edit `src/config/theme.ts` or add a theme                                |
-| Add a collectible         | Register a type in `src/content/index.ts`                                |
-| Add sound                 | Follow [CHALLENGES.md](docs/CHALLENGES.md#challenge-11--give-it-a-voice) |
-| Generate content with AI  | Follow [docs/AI.md](docs/AI.md)                                          |
+| I want to... | Do this |
+| :--- | :--- |
+| Draw a character | Put art in `public/assets/`, load in `PreloadScene`, point a texture key at it |
+| Change the hero's look | Draw a 256x32 sheet and point `PLAYER_SPEC.texture` at it |
+| Change how the hero moves | Subclass `Player` and return it from `createPlayer` |
+| Add an NPC | Add `"type": "npc.keeper"` in level JSON, or register a type in `src/content/index.ts` |
+| Add an enemy | Copy `Walker`, change `tick()`, register in `src/content/index.ts` |
+| Add a level | Copy `_template.json`, import and add it in `src/levels/worlds.ts` |
+| Change physics feel | Press `~` and tune live, then copy values into `src/config/physics.ts` |
+| Add sound | Follow [CHALLENGES.md](docs/CHALLENGES.md#challenge-11--give-it-a-voice) |
+| Add runtime AI (Bonus) | Follow [docs/AI.md](docs/AI.md) |
 
-Full walkthroughs: **[docs/CHALLENGES.md](docs/CHALLENGES.md)**,
-**[docs/CHARACTERS.md](docs/CHARACTERS.md)**,
-**[docs/AI.md](docs/AI.md)**,
-**[docs/EXTENDING.md](docs/EXTENDING.md)**,
-**[docs/LEVEL_FORMAT.md](docs/LEVEL_FORMAT.md)**,
-**[docs/TUNING.md](docs/TUNING.md)**,
-**[docs/ASSETS.md](docs/ASSETS.md)**.
+## Scripts and submission check
 
----
+Run `npm run check` before submitting. It verifies that the `Decodify` name is intact, checks `src/` for hardcoded API keys, and runs `validate`, `typecheck`, `test`, and `build`.
 
-## Scripts
+| Command | What it does |
+| :--- | :--- |
+| `npm run dev` | Start Vite dev server with hot reload |
+| `npm run check` | Run Decodify identity check, secret scan, `validate`, `typecheck`, `test`, and `build` |
+| `npm run build` | Type-check and build static files into `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run typecheck` | Run `tsc --noEmit` |
+| `npm test` | Run Vitest unit tests |
+| `npm run test:e2e` | Run Playwright smoke test (`npx playwright install chromium` once) |
+| `npm run validate` | Validate every level JSON |
+| `npm run format` | Run Prettier across the project |
 
-| Command             | What it does                                                       |
-| ------------------- | ------------------------------------------------------------------ |
-| `npm run dev`       | Vite dev server with hot reload                                    |
-| `npm run build`     | Type-check, then build a static site into `dist/`                  |
-| `npm run preview`   | Serve the production build locally                                 |
-| `npm run typecheck` | `tsc --noEmit`                                                     |
-| `npm test`          | Vitest unit tests                                                  |
-| `npm run test:e2e`  | Playwright smoke test (run `npx playwright install chromium` once) |
-| `npm run validate`  | Validate every level JSON                                          |
-| `npm run format`    | Prettier everything                                                |
+## Deploying (optional)
 
-The quality gate is strict TypeScript, Prettier, Vitest, and the level
-validator. ESLint is intentionally absent — fewer moving parts in a workshop.
+`vite.config.ts` sets `base: './'`, so `dist/` works on Vercel, Netlify, or GitHub Pages. Never commit `.env.local` or put real provider keys in `VITE_` variables.
 
----
+## Note for organizers and judges
 
-## Deploying
-
-The build uses `base: './'`, so it works from any path.
-
-**Vercel:** import the repository, keep the defaults (`npm run build`, output
-`dist`), deploy. No environment variables, no server, no rewrites.
-
-If you add the optional AI track, keep the key out of the client bundle: point
-`VITE_AI_BASE_URL` at a proxy you control (the dev server already proxies
-`/llm`), or ship a tiny serverless function that forwards to your gateway.
-Never commit `.env.local` or a real key.
-
-**Anything else:** run `npm run build` and upload `dist/`. It is static files.
-
----
-
-## Versions
-
-- Phaser **3.90.0** — pinned on purpose: most Phaser tutorials and examples you
-  will find during a workshop match this API.
-- Vite 8, TypeScript 5.9, Vitest 5.
-
-If you upgrade Phaser to 4.x, expect breaking changes across scenes and
-physics. Do that after the workshop, not during it.
-
----
-
-## A note for workshop hosts
-
-Read [docs/CHALLENGES.md](docs/CHALLENGES.md) first. It is ordered from “change
-a line” to “write a new mechanic”, with the cast, audio, and AI tracks at the
-end. Each exercise names the one or two files involved.
-`grep -rn "TODO(workshop)" src` lists the intended starting points.
-
-Announce the **keep the name** rule before anyone opens an editor, and point
-strong teams at [docs/AI.md](docs/AI.md) early — the AI track takes the most
-time, and it is the one that separates a good entry from a winning one.
+Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On Level Select, press **`U`** to unlock every level in a team's build immediately so you can reach custom levels in seconds.

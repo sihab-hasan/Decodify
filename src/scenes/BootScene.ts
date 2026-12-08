@@ -87,24 +87,40 @@ export class TitleScene extends Phaser.Scene {
     const centerX = GAME.WIDTH / 2;
 
     this.add
-      .text(centerX, 150, 'DECODIFY', {
+      .rectangle(centerX, 72, 306, 56, 0x0b1220, 0.82)
+      .setStrokeStyle(2, 0x7ef2d0, 0.72);
+
+    const sigil = this.add.graphics();
+    sigil.lineStyle(3, 0x7ef2d0, 0.9);
+    sigil.strokeCircle(centerX - 145, 72, 17);
+    sigil.strokeRect(centerX - 151, 66, 12, 12);
+    sigil.lineStyle(2, 0xffd166, 0.9);
+    sigil.strokeCircle(centerX + 145, 72, 17);
+    sigil.lineBetween(centerX - 128, 72, centerX - 112, 72);
+    sigil.lineBetween(centerX + 112, 72, centerX + 128, 72);
+
+    this.add
+      .text(centerX, 142, 'DECODIFY', {
         fontFamily: GAME.FONT,
         fontSize: '72px',
         fontStyle: 'bold',
         color: '#ffffff',
-        stroke: '#1b2430',
-        strokeThickness: 10,
+        stroke: '#102535',
+        strokeThickness: 12,
       })
       .setOrigin(0.5)
       .setShadow(0, 6, '#00000055', 12);
 
     this.add
-      .text(centerX, 214, 'Restore the Living Archive', {
+      .text(centerX, 208, 'RESTORE THE LIVING ARCHIVE', {
         fontFamily: GAME.FONT,
-        fontSize: '20px',
-        color: '#eaf3ff',
+        fontSize: '18px',
+        fontStyle: 'bold',
+        color: '#b7f0c8',
       })
       .setOrigin(0.5);
+
+    this.add.ellipse(centerX, 350, 86, 14, 0x102535, 0.38);
 
     const hero = this.add.sprite(centerX, 300, PLAYER_SPEC.texture, 0).setScale(3);
     hero.play('player-run');
@@ -118,9 +134,10 @@ export class TitleScene extends Phaser.Scene {
     });
 
     this.add
-      .text(centerX, 392, 'Enter the Archive', {
+      .text(centerX, 392, 'ENTER THE ARCHIVE', {
         fontFamily: GAME.FONT,
         fontSize: '24px',
+        fontStyle: 'bold',
         color: '#ffd166',
       })
       .setOrigin(0.5)
@@ -140,7 +157,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.footer = this.add
-      .text(centerX, GAME.HEIGHT - 28, 'Archive Build 1.0   ·   R resets saved progress', {
+      .text(centerX, GAME.HEIGHT - 28, 'ARCHIVE BUILD 1.0   ·   R resets saved progress', {
         fontFamily: GAME.MONO,
         fontSize: '12px',
         color: '#c9d6e8',
@@ -163,7 +180,7 @@ export class TitleScene extends Phaser.Scene {
       this.footer.setText('Press R again to erase saved progress').setColor('#ffb4b4');
       this.time.delayedCall(2500, () => {
         this.resetArmed = false;
-        this.footer.setText('Workshop build 0.1   ·   R resets saved progress').setColor('#c9d6e8');
+        this.footer.setText('ARCHIVE BUILD 1.0   ·   R resets saved progress').setColor('#c9d6e8');
       });
       return;
     }

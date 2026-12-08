@@ -1,13 +1,8 @@
-# Optional AI track — dynamic content with FreeLLMAPI
+# Optional AI track (up to +15% bonus): dynamic content
 
-> **Why this matters:** most workshop entries change numbers, sprites, and level
-> JSON. An entry that generates **levels, NPCs, or dialogue live** is doing
-> something the other teams are not. Projects that ship a real, working AI
-> feature have a decisive advantage in judging — but only if the game still
-> plays perfectly when the model is slow, wrong, or offline.
+> **How scoring works:** The base game accounts for 100% of the core rubric (`30% Gameplay, 25% Technical, 25% Creativity, 20% Craft`). Shipping a working runtime AI feature (generated levels, NPCs, or dialogue) earns **up to +15% bonus**, provided the game still plays normally when the model is slow, wrong, or offline.
 
-This guide is optional. The base game never imports an AI module and never makes
-a network request. Everything below is a seam you can add in an afternoon.
+This guide is optional. The base game never imports an AI module and never makes a network request. Everything below is a seam you can wire in when ready.
 
 ---
 
@@ -42,10 +37,9 @@ Nothing is wired in. You choose the feature.
 
 ## 1. Set up the gateway
 
-The recommended gateway is **[FreeLLMAPI](https://freellmapi.co)**
-([source](https://github.com/tashfeenahmed/freellmapi), MIT). It is one local,
-OpenAI-compatible `/v1` endpoint in front of many free providers, and you can
-add your own OpenAI-compatible endpoints too. No cloud account is required.
+You can use **[FreeLLMAPI](https://freellmapi.co)** ([source](https://github.com/tashfeenahmed/freellmapi), MIT) locally on `http://localhost:3001`, **or** point `.env.local` at any OpenAI-compatible `/v1` endpoint (such as Groq, Gemini's OpenAI-compatible endpoint, or OpenRouter) during development.
+
+### Option A: Local FreeLLMAPI gateway
 
 FreeLLMAPI runs on `http://localhost:3001` by default and exposes:
 
@@ -53,19 +47,11 @@ FreeLLMAPI runs on `http://localhost:3001` by default and exposes:
 - OpenAI-compatible base URL: `http://localhost:3001/v1`
 - model name: `auto` (the router picks a provider)
 
-Follow the project's README for the install command that matches your platform
-(Docker, or clone + `npm install` + the documented start script). Then create a
-**unified API key** in its dashboard. The kit does not depend on a specific
-flag or version, so if the project's README and this page disagree, trust the
-project.
-
-Copy the environment template:
+Follow the FreeLLMAPI README to start it, create a unified API key in its dashboard, then configure `.env.local`:
 
 ```bash
 cp .env.example .env.local
 ```
-
-Edit `.env.local`:
 
 ```dotenv
 VITE_AI_BASE_URL=/llm/v1
@@ -73,6 +59,10 @@ VITE_AI_API_KEY=your-unified-key
 VITE_AI_MODEL=auto
 FREELLMAPI_URL=http://localhost:3001
 ```
+
+### Option B: Any OpenAI-compatible `/v1` endpoint
+
+Point `FREELLMAPI_URL` at the provider's base URL (e.g., `https://api.groq.com/openai` or `https://generativelanguage.googleapis.com/v1beta/openai` with `VITE_AI_BASE_URL=/llm`), and set `VITE_AI_API_KEY` and `VITE_AI_MODEL` in `.env.local`. Never commit `.env.local`.
 
 Start the game:
 
@@ -276,7 +266,7 @@ level in the system prompt teaches more than a page of adjectives.
 | Failure                     | What should happen                                            |
 | --------------------------- | ------------------------------------------------------------- |
 | Gateway is not running      | Game loads and plays; AI feature is hidden or shows fallback  |
-| Request times out           | Same; `ask` resolves `null` after ~12 s                       |
+| Request times out           | Same; `ask` resolves `null` after ~25 s                       |
 | Model returns prose         | `askJson` returns `null`; fallback level/dialogue remains     |
 | Model returns invalid map   | `validateLevel` rejects it; retry once, then fallback         |
 | Player restarts mid-request | Callback checks `npc.active` / scene state before applying    |
@@ -339,5 +329,4 @@ an OpenAI-compatible model for text and JSON. Use `askLines` to rewrite NPC
 dialogue, `askJson` + `validateLevel` + `registerLevel` to generate a playable
 level, and the same seams to build a cast. Keep authored content as the
 fallback, never await inside the game loop, validate every response, and demo
-the game with the gateway switched off. That is a real AI feature — and it is
-the kind of entry that wins.
+the game with the gateway switched off. That is a real AI bonus feature.

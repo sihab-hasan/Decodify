@@ -65,4 +65,15 @@ describe('SaveManager', () => {
     save.unlock('1-2');
     expect(save.isUnlocked('1-2')).toBe(true);
   });
+
+  it('unlockAll unlocks every provided level id and persists', () => {
+    const storage = memoryStorage();
+    const first = new SaveManager(storage);
+    first.unlockAll(['1-1', '1-2', '1-3']);
+
+    const second = new SaveManager(storage);
+    expect(second.isUnlocked('1-1')).toBe(true);
+    expect(second.isUnlocked('1-2')).toBe(true);
+    expect(second.isUnlocked('1-3')).toBe(true);
+  });
 });

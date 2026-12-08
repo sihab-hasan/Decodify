@@ -1,19 +1,20 @@
 /**
- * Optional reference client for a local, OpenAI-compatible LLM gateway.
+ * Optional reference client for FreeLLMAPI or any OpenAI-compatible `/v1` gateway.
  *
- * The default target is **FreeLLMAPI** (https://freellmapi.co), which serves an
- * OpenAI-compatible API at `http://localhost:3001/v1`. Nothing imports this
- * module by default, so the starter stays fully offline unless you wire it in.
+ * The default target is FreeLLMAPI (https://freellmapi.co) at
+ * `http://localhost:3001/v1`, or any OpenAI-compatible endpoint set via
+ * `.env.local`. Nothing imports this module by default, so the starter stays
+ * fully offline unless you wire it in.
  *
- * Rules for the advanced AI track (see docs/AI.md):
- *   1. read the endpoint and key from env — never hardcode them;
+ * Rules for the optional AI track (see docs/AI.md):
+ *   1. read the endpoint and key from env, never hardcode them;
  *   2. always keep a non-AI fallback;
  *   3. never await a model call inside the game loop.
  */
 
 const DEFAULT_BASE_URL = '/llm/v1';
 const DEFAULT_MODEL = 'auto';
-const REQUEST_TIMEOUT_MS = 12_000;
+const REQUEST_TIMEOUT_MS = 25_000;
 
 export interface AiConfig {
   baseUrl: string;

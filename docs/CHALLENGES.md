@@ -1,10 +1,8 @@
-# Workshop challenges
+# Hackathon challenges
 
-A guided path from “I changed a number” to “I added a mechanic”. Do them in
-order; each one only needs the files named in it.
+A guided path from changing a number to building new mechanics. Each challenge names the files involved.
 
-**Time budget:** 2–3 hours for challenges 1–6. Challenges 7–9 are stretch.
-Challenges 10–12 are the advanced tracks: your own cast, sound, and AI.
+**Time budget (5-hour preliminary):** Challenges 1 to 6 give you a solid baseline in 2 to 3 hours. Challenges 7 to 11 cover custom cast, themes, and audio. Challenge 12 covers the optional AI Bonus track.
 
 ```bash
 npm install
@@ -12,28 +10,21 @@ npm run validate    # levels are sane
 npm run dev         # play
 ```
 
-Useful while working:
+Useful while working (`npm.cmd` on Windows PowerShell if scripts are disabled):
 
 ```bash
+npm run check       # runs name check + validate + typecheck + test + build
 npm run typecheck   # catches most mistakes before the browser does
 npm test            # fast unit tests
-grep -rn "TODO(workshop)" src
 ```
 
-> **Keep the name.** The game is called **Decodify**. Leave the title screen,
-> browser tab, `package.json`, and this README saying **Decodify**. Change the
-> levels, hero, story, art, and music — everything except the name. Judging
-> compares every team against the same baseline.
+> **Keep the name.** The game is called **Decodify**. Leave the title screen, browser tab, `package.json`, and `README.md` saying **Decodify**. Change the levels, hero, story, art, mechanics, and music.
 
-> **The AI track is the advantage.** Projects that ship a real AI feature —
-> generated levels, NPCs, or dialogue — have a decisive edge in judging. If you
-> only have time for one stretch goal, make it
-> [challenge 12](#challenge-12--add-ai-dynamic-content-advanced) and read
-> [AI.md](AI.md).
+> **Originality matters.** Copying tutorial examples like `Bouncer` or `Gem` unchanged only covers the minimum baseline (`R3`/`R4`). Use these examples to learn the seams, then invent your own enemy behaviors, player abilities, and level ideas for the **Creativity and Identity (25%)** score.
 
-> The base game ships **silent** on purpose. Audio is not missing; it is
-> [challenge 11](#challenge-11--give-it-a-voice) — an opt-in you add. See also
-> [ASSETS.md](ASSETS.md#audio-is-a-participant-challenge).
+> **AI Bonus track (up to +15%).** Base gameplay accounts for 100% of the core score (`30% Gameplay, 25% Technical, 25% Creativity, 20% Craft`). A working runtime AI feature in [Challenge 12](#challenge-12--add-ai-dynamic-content-advanced) adds up to +15% bonus if it degrades cleanly offline. See [AI.md](AI.md).
+
+> The base game ships **silent** on purpose. Audio is [Challenge 11](#challenge-11--give-it-a-voice). See also [ASSETS.md](ASSETS.md#audio-is-a-participant-challenge).
 
 ---
 
@@ -168,9 +159,7 @@ or one that walks faster when the player is close. Everything you need is in
 
 6. `npm run validate`, then `npm run dev`.
 
-**Testing a locked new level:** the game only unlocks the next level when you
-beat the previous one. Either finish 1-2, or paste this in the browser console
-and reload:
+**Testing a locked new level:** the game unlocks the next level when you beat the previous one. On the Level Select screen, press **`U`** to unlock all levels immediately (useful while testing and for judges), or paste this in the browser console and reload:
 
 ```js
 localStorage.setItem(

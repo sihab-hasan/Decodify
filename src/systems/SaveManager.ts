@@ -99,6 +99,18 @@ export class SaveManager {
     this.persist();
   }
 
+  /** Unlock every provided level id (used by the Level Select judge shortcut). */
+  unlockAll(levelIds: string[]): void {
+    let changed = false;
+    for (const id of levelIds) {
+      if (!this.isUnlocked(id)) {
+        this.data.unlocked.push(id);
+        changed = true;
+      }
+    }
+    if (changed) this.persist();
+  }
+
   bestFor(levelId: string): BestEntry | undefined {
     return this.data.best[levelId];
   }

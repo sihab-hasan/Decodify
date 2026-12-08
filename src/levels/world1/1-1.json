@@ -13,7 +13,7 @@
     "^": "spike",
     "S": "spring"
   },
-  "hint": "Move with A / D or the arrow keys. Jump with Space. Land on enemies to stomp them.",
+  "hint": "KIP is online. Move with A / D or the arrows. Jump with Space. Dash with Shift.",
   "map": [
     "................................................................",
     "................................................................",

@@ -283,20 +283,20 @@ function drawWalker(ctx: Ctx): void {
   const frame = (ox: number, squash: number, footShift: number) => {
     const h = 18 + squash;
     const top = 30 - h;
-    ctx.fillStyle = '#8f5cf7';
+    ctx.fillStyle = '#c84f45';
     rounded(ctx, ox + 6, top, 20, h, 8);
     ctx.fill();
-    ctx.fillStyle = '#b58bff';
+    ctx.fillStyle = '#ef8a63';
     rounded(ctx, ox + 8, top + 2, 16, 7, 5);
     ctx.fill();
 
     // eyes
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = '#fff4d6';
     circle(ctx, ox + 12, top + 8, 3);
     ctx.fill();
     circle(ctx, ox + 20, top + 8, 3);
     ctx.fill();
-    ctx.fillStyle = '#241a12';
+    ctx.fillStyle = '#2b1d20';
     circle(ctx, ox + 12.8, top + 8.4, 1.4);
     ctx.fill();
     circle(ctx, ox + 20.8, top + 8.4, 1.4);
@@ -394,10 +394,10 @@ function drawMemoryAnchor(ctx: Ctx): void {
 
 function drawHero(ctx: Ctx): void {
   const ink = '#241a12';
-  const body = '#f7a83c';
-  const bodyDark = '#d9842a';
-  const scarf = '#ef476f';
-  const shoe = '#2c2f3a';
+  const body = '#58b7c8';
+  const bodyDark = '#287c93';
+  const scarf = '#ffb84d';
+  const shoe = '#183747';
 
   const drawFrame = (index: number) => {
     const ox = index * HERO_FRAME_SIZE;
@@ -451,6 +451,17 @@ function drawHero(ctx: Ctx): void {
     ctx.fill();
     ctx.fillStyle = bodyDark;
     rounded(ctx, ox + 8, 21 + bob, 16, 6, 5);
+    ctx.fill();
+
+    // Archive antenna and signal lantern
+    ctx.strokeStyle = '#183747';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(ox + 20, 8 + bob);
+    ctx.lineTo(ox + 22, 3 + bob);
+    ctx.stroke();
+    ctx.fillStyle = '#ffd166';
+    circle(ctx, ox + 22, 3 + bob, 2.2);
     ctx.fill();
 
     // scarf

@@ -13,7 +13,7 @@
     "^": "spike",
     "S": "spring"
   },
-  "hint": "Springs launch you higher. Ride the moving platform over the gap.",
+  "hint": "Springs restore stored momentum. Ride the transit platform across the Fray.",
   "map": [
     "........................................................................",
     "........................................................................",
