@@ -32,7 +32,6 @@ export class HudScene extends Phaser.Scene {
       | null;
     const player = gameScene?.player;
     if (!player) return;
-
     const ready = player.dashReady(time);
     this.dashText.setText(ready ? 'DASH READY' : 'DASH');
     this.dashText.setColor(ready ? '#7ef2d0' : '#7d8ea6');

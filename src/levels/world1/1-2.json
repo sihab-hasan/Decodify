@@ -217,6 +217,11 @@
       "type": "goal",
       "x": 69,
       "y": 14
+    },
+    {
+      "type": "checkpoint.memory",
+      "x": 42,
+      "y": 13
     }
   ]
 }

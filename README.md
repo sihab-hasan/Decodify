@@ -55,7 +55,10 @@ A strong non-AI game competes at full 100% weight. If you add AI, the game must 
 
 ## What is in the box
 
-- **1-1 "Awakening"** and **1-2 "Signal Crossing"**, plus `_template.json` for new levels.
+- **1-1 "Awakening"**, **1-2 "Signal Crossing"**, **1-3 "First Gate"**, and **1-4 "Frayed Roots"**, plus `_template.json` for new levels.
+- **Dash** for ground and one-air movement, with keyboard and touch controls.
+- **Memory Anchors** that preserve a safe respawn position within a level.
+- **Needlewing and Fray Bulb** enemies with distinct movement and hazard behavior.
 - **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
 - **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
 - **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
