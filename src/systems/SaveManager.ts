@@ -97,7 +97,9 @@ export class SaveManager {
     return {
       version: this.data.version,
       unlocked: [...this.data.unlocked],
-      best: { ...this.data.best },
+      best: Object.fromEntries(
+        Object.entries(this.data.best).map(([id, entry]) => [id, { ...entry }]),
+      ),
     };
   }
 
@@ -124,7 +126,8 @@ export class SaveManager {
   }
 
   bestFor(levelId: string): BestEntry | undefined {
-    return this.data.best[levelId];
+    const entry = this.data.best[levelId];
+    return entry ? { ...entry } : undefined;
   }
 
   recordBest(levelId: string, entry: BestEntry): void {

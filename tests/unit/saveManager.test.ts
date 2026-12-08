@@ -87,3 +87,15 @@ describe('SaveManager', () => {
     expect(second.isUnlocked('1-3')).toBe(true);
   });
 });
+  it('does not expose mutable internal best records', () => {
+    const save = new SaveManager(memoryStorage());
+    save.recordBest('1-1', { coins: 4, score: 250, fragments: 2 });
+
+    const best = save.bestFor('1-1');
+    if (best) best.score = 0;
+    const snapshot = save.snapshot;
+    snapshot.best['1-1'].coins = 0;
+
+    expect(save.bestFor('1-1')).toEqual({ coins: 4, score: 250, fragments: 2 });
+  });
+

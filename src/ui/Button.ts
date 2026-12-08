@@ -57,6 +57,10 @@ export class Button extends Phaser.GameObjects.Container {
       this.scene.tweens.add({ targets: this, scaleX: 0.985, scaleY: 0.985, duration: 55, yoyo: true });
       options.onClick();
     });
+    // Reset after every completed click/tap, even when the pointer remains
+    // over the button. pointerupoutside covers drags released elsewhere.
+    this.on('pointerup', () => { this.pressed = false; });
+    this.on('pointerupoutside', () => { this.pressed = false; });
     scene.add.existing(this);
   }
 
