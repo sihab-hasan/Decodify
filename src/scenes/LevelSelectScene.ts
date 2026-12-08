@@ -31,53 +31,45 @@ export class LevelSelectScene extends Phaser.Scene {
     this.cards = [];
     this.selected = 0;
     audio.startMusic(this, 'meadow');
-    const theme = resolveTheme('meadow');
-    createBackground(this, theme, GAME.WIDTH);
+    createBackground(this, resolveTheme('meadow'), GAME.WIDTH);
+    this.add.rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x07131c, 0.42).setOrigin(0);
 
-    this.add
-      .text(GAME.WIDTH / 2, 48, 'Archive Routes', {
-        fontFamily: GAME.FONT,
-        fontSize: '42px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-        stroke: '#1b2430',
-        strokeThickness: 8,
-      })
-      .setOrigin(0.5);
+    this.add.rectangle(GAME.WIDTH / 2, 42, 500, 66, 0x081724, 0.82)
+      .setStrokeStyle(1, 0x7ef2d0, 0.48);
+    this.add.text(GAME.WIDTH / 2, 31, 'CHOOSE YOUR ROUTE', {
+      fontFamily: GAME.FONT, fontSize: '30px', fontStyle: 'bold',
+      color: '#f5fbff', stroke: '#102535', strokeThickness: 6,
+    }).setOrigin(0.5);
+    this.add.text(GAME.WIDTH / 2, 57, 'THE LIVING ARCHIVE  /  SECTOR SELECT', {
+      fontFamily: GAME.MONO, fontSize: '10px', color: '#9fc8c5', letterSpacing: 2,
+    }).setOrigin(0.5);
 
-    this.add
-      .text(GAME.WIDTH / 2, 82, 'Restore a sector to open the next route', {
-        fontFamily: GAME.FONT,
-        fontSize: '16px',
-        color: '#e6f0ff',
-      })
-      .setOrigin(0.5);
-
+    const accents = [0x7ef2d0, 0xc5a6ff, 0xff737d];
+    const captions = ['THE OVERGROWN MEMORY GARDENS', 'THE POWER GRID BELOW', 'THE ARCHIVE AT THE EDGE'];
     WORLDS.forEach((world, worldIndex) => {
-      const rowY = 174 + worldIndex * 132;
-      this.add
-        .text(GAME.WIDTH / 2, rowY - 62, world.name.toUpperCase(), {
-          fontFamily: GAME.MONO,
-          fontSize: '14px',
-          color: worldIndex === 0 ? '#c9f5d4' : worldIndex === 1 ? '#e3c8ff' : '#ffb5b5',
-        })
-        .setOrigin(0.5);
-      world.levels.forEach((level, localIndex) => {
-        this.createCard(world, level, localIndex, rowY);
-      });
+      const rowY = 170 + worldIndex * 126;
+      const accent = accents[worldIndex] ?? 0x7ef2d0;
+      this.add.rectangle(GAME.WIDTH / 2, rowY - 42, 890, 1, accent, 0.45);
+      this.add.text(42, rowY - 57, `0${worldIndex + 1}`, {
+        fontFamily: GAME.MONO, fontSize: '12px', color: `#${accent.toString(16).padStart(6, '0')}`,
+      }).setOrigin(0, 0.5);
+      this.add.text(78, rowY - 58, world.name.toUpperCase(), {
+        fontFamily: GAME.FONT, fontSize: '18px', fontStyle: 'bold', color: '#ffffff',
+      }).setOrigin(0, 0.5);
+      this.add.text(GAME.WIDTH - 42, rowY - 58, captions[worldIndex] ?? 'ARCHIVE SECTOR', {
+        fontFamily: GAME.MONO, fontSize: '9px', color: '#b8c8d7',
+      }).setOrigin(1, 0.5);
+      world.levels.forEach((level, localIndex) => this.createCard(world, level, localIndex, rowY, accent));
     });
 
-    this.add
-      .text(
-        GAME.WIDTH / 2,
-        GAME.HEIGHT - 22,
-        '← → SELECT     ENTER PLAY     1–8 QUICK PLAY     U UNLOCK ALL     ESC BACK',
-        { fontFamily: GAME.MONO, fontSize: '11px', color: '#dbe7ff' },
-      )
-      .setOrigin(0.5);
+    this.add.rectangle(GAME.WIDTH / 2, GAME.HEIGHT - 25, 900, 34, 0x081724, 0.78)
+      .setStrokeStyle(1, 0x58718b, 0.45);
+    this.add.text(GAME.WIDTH / 2, GAME.HEIGHT - 25,
+      '←  →  NAVIGATE     ENTER  EXPLORE     1–8  QUICK SELECT     ESC  BACK',
+      { fontFamily: GAME.MONO, fontSize: '10px', color: '#dbe7ff', letterSpacing: 1 },
+    ).setOrigin(0.5);
 
     this.select(0);
-
     this.input.keyboard?.on('keydown-LEFT', () => this.move(-1));
     this.input.keyboard?.on('keydown-RIGHT', () => this.move(1));
     this.input.keyboard?.on('keydown-ENTER', () => this.startSelected());
@@ -91,65 +83,43 @@ export class LevelSelectScene extends Phaser.Scene {
       const match = /^Digit([1-9])$/.exec(event.code);
       if (!match) return;
       const index = Number(match[1]) - 1;
-      if (index < this.cards.length) {
-        this.select(index);
-        this.startSelected();
-      }
+      if (index < this.cards.length) { this.select(index); this.startSelected(); }
     });
   }
-
-  private createCard(world: World, level: LevelDef, localIndex: number, y: number): void {
+  private createCard(world: World, level: LevelDef, localIndex: number, y: number, accent: number): void {
     const unlocked = save.isUnlocked(level.id);
     const width = world.levels.length >= 4 ? 204 : 238;
-    const height = 94;
+    const height = 78;
     const gap = world.levels.length >= 4 ? 12 : 24;
     const total = world.levels.length * width + (world.levels.length - 1) * gap;
     const x = GAME.WIDTH / 2 - total / 2 + width / 2 + localIndex * (width + gap);
 
-    const frame = this.add.rectangle(0, 0, width, height, 0x16202e, 0.92).setOrigin(0.5);
-    frame.setStrokeStyle(2, 0xffffff, 0.2);
-    const number = this.add
-      .text(-width / 2 + 12, -height / 2 + 8, level.id, {
-        fontFamily: GAME.MONO,
-        fontSize: '11px',
-        color: '#9fb4cc',
-      })
-      .setOrigin(0, 0);
-    const name = this.add
-      .text(0, -5, level.name, {
-        fontFamily: GAME.FONT,
-        fontSize: world.levels.length >= 4 ? '17px' : '19px',
-        color: unlocked ? '#ffffff' : '#7d8ea6',
-        align: 'center',
-        wordWrap: { width: width - 20 },
-      })
-      .setOrigin(0.5);
+    const shadow = this.add.rectangle(0, 4, width, height, 0x030a12, 0.52).setOrigin(0.5);
+    const frame = this.add.rectangle(0, 0, width, height, unlocked ? 0x14283a : 0x111b28, 0.96).setOrigin(0.5);
+    frame.setStrokeStyle(1, unlocked ? accent : 0x536274, unlocked ? 0.55 : 0.3);
+    const stripe = this.add.rectangle(-width / 2 + 3, 0, 4, height - 12, unlocked ? accent : 0x536274, 0.95);
+    const number = this.add.text(-width / 2 + 14, -height / 2 + 9, level.id, {
+      fontFamily: GAME.MONO, fontSize: '10px', color: '#9fb4cc',
+    }).setOrigin(0, 0);
+    const name = this.add.text(0, -3, level.name, {
+      fontFamily: GAME.FONT, fontSize: world.levels.length >= 4 ? '15px' : '17px',
+      fontStyle: 'bold', color: unlocked ? '#ffffff' : '#8492a2',
+      align: 'center', wordWrap: { width: width - 24 },
+    }).setOrigin(0.5);
     const best = save.bestFor(level.id);
-    const stats = this.add
-      .text(0, 24, best ? `CLEARED  ·  ${best.score} pts  ·  ${best.fragments ?? 0}/3 SHARDS` : unlocked ? 'AVAILABLE' : 'NOT REACHED', {
-        fontFamily: GAME.MONO,
-        fontSize: '10px',
-        color: '#b9c9dd',
-        align: 'center',
-      })
-      .setOrigin(0.5);
-    const badge = this.add
-      .text(width / 2 - 12, -height / 2 + 8, unlocked ? 'OPEN' : 'LOCKED', {
-        fontFamily: GAME.FONT,
-        fontSize: '10px',
-        fontStyle: 'bold',
-        color: unlocked ? '#7ef2d0' : '#c98a8a',
-      })
-      .setOrigin(1, 0);
-    const container = this.add.container(x, y, [frame, number, name, stats, badge]);
-    container.setSize(width, height);
-    container.setInteractive({ useHandCursor: true });
+    const status = best ? `CLEARED  ·  ${best.score} PTS  ·  ${best.fragments ?? 0}/3` : unlocked ? 'READY TO EXPLORE' : 'ROUTE SEALED';
+    const stats = this.add.text(0, 24, status, {
+      fontFamily: GAME.MONO, fontSize: '9px', color: best ? '#7ef2d0' : unlocked ? '#b8c8d7' : '#8290a0',
+      align: 'center',
+    }).setOrigin(0.5);
+    const badge = this.add.text(width / 2 - 12, -height / 2 + 8, unlocked ? 'OPEN' : 'LOCKED', {
+      fontFamily: GAME.MONO, fontSize: '8px', color: unlocked ? '#7ef2d0' : '#d18b8b',
+    }).setOrigin(1, 0);
+    const container = this.add.container(x, y, [shadow, frame, stripe, number, name, stats, badge]);
+    container.setSize(width, height).setInteractive({ useHandCursor: true });
     const cardIndex = this.cards.length;
     container.on('pointerover', () => this.select(cardIndex));
-    container.on('pointerdown', () => {
-      this.select(cardIndex);
-      this.startSelected();
-    });
+    container.on('pointerdown', () => { this.select(cardIndex); this.startSelected(); });
     this.cards.push({ level, container, frame, locked: !unlocked });
   }
 

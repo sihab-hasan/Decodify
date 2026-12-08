@@ -20,15 +20,15 @@ export class PauseScene extends Phaser.Scene {
     audio.playCue(this, 'ui');
 
     this.add
-      .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x05080d, 0.72)
+      .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x050b13, 0.84)
       .setOrigin(0)
       .setScrollFactor(0)
       .setDepth(DEPTH.overlay - 1);
 
     this.add
-      .text(GAME.WIDTH / 2, 132, 'PAUSED', {
+      .text(GAME.WIDTH / 2, 112, 'PAUSED', {
         fontFamily: GAME.FONT,
-        fontSize: '52px',
+        fontSize: '48px',
         fontStyle: 'bold',
         color: '#ffffff',
         stroke: '#0b1220',
@@ -37,21 +37,21 @@ export class PauseScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(DEPTH.overlay);
 
-    new Button(this, GAME.WIDTH / 2, 212, 'Resume', {
+    new Button(this, GAME.WIDTH / 2, 196, 'RESUME EXPLORATION', {
       primary: true,
       onClick: () => this.resume(),
     });
-    new Button(this, GAME.WIDTH / 2, 270, 'Restart level', { onClick: () => this.restart() });
-    new Button(this, GAME.WIDTH / 2, 328, 'Settings', {
+    new Button(this, GAME.WIDTH / 2, 254, 'RESTART LEVEL', { onClick: () => this.restart() });
+    new Button(this, GAME.WIDTH / 2, 312, 'SETTINGS', {
       onClick: () => {
         this.scene.pause();
         this.scene.launch(SCENES.SETTINGS, { returnTo: SCENES.PAUSE });
       },
     });
-    new Button(this, GAME.WIDTH / 2, 386, 'Quit to level select', { onClick: () => this.quit() });
+    new Button(this, GAME.WIDTH / 2, 370, 'QUIT TO ROUTE SELECT', { onClick: () => this.quit() });
 
     this.add
-      .text(GAME.WIDTH / 2, 456, 'ESC / P  resume      R  restart      Q  quit', {
+      .text(GAME.WIDTH / 2, 442, 'ESC / P  RESUME     R  RESTART     Q  QUIT', {
         fontFamily: GAME.MONO,
         fontSize: '13px',
         color: '#c9d6e8',

@@ -84,115 +84,71 @@ export class TitleScene extends Phaser.Scene {
   create(): void {
     const theme = resolveTheme('meadow');
     createBackground(this, theme, GAME.WIDTH);
+    const cx = GAME.WIDTH / 2;
 
-    const centerX = GAME.WIDTH / 2;
+    // Cinematic vignette and framed title lockup.
+    this.add.rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x07131c, 0.28).setOrigin(0);
+    this.add.rectangle(cx, 86, 430, 92, 0x081724, 0.82)
+      .setStrokeStyle(1, 0x7ef2d0, 0.58);
+    const emblem = this.add.graphics();
+    emblem.lineStyle(3, 0x7ef2d0, 0.9);
+    emblem.strokeCircle(cx - 188, 86, 22);
+    emblem.lineStyle(2, 0xffd166, 0.9);
+    emblem.strokeCircle(cx + 188, 86, 22);
+    emblem.lineBetween(cx - 158, 86, cx - 132, 86);
+    emblem.lineBetween(cx + 132, 86, cx + 158, 86);
+    emblem.strokeRect(cx - 7, 79, 14, 14);
 
-    this.add
-      .rectangle(centerX, 72, 306, 56, 0x0b1220, 0.82)
-      .setStrokeStyle(2, 0x7ef2d0, 0.72);
+    this.add.text(cx, 86, 'DECODIFY', {
+      fontFamily: GAME.FONT, fontSize: '62px', fontStyle: 'bold',
+      color: '#f5fbff', stroke: '#102535', strokeThickness: 10,
+    }).setOrigin(0.5).setShadow(0, 5, '#00000088', 12);
 
-    const sigil = this.add.graphics();
-    sigil.lineStyle(3, 0x7ef2d0, 0.9);
-    sigil.strokeCircle(centerX - 145, 72, 17);
-    sigil.strokeRect(centerX - 151, 66, 12, 12);
-    sigil.lineStyle(2, 0xffd166, 0.9);
-    sigil.strokeCircle(centerX + 145, 72, 17);
-    sigil.lineBetween(centerX - 128, 72, centerX - 112, 72);
-    sigil.lineBetween(centerX + 112, 72, centerX + 128, 72);
+    this.add.text(cx, 153, 'RESTORE THE LIVING ARCHIVE', {
+      fontFamily: GAME.MONO, fontSize: '15px', color: '#b7f0c8',
+      letterSpacing: 3,
+    }).setOrigin(0.5);
 
-    this.add
-      .text(centerX, 142, 'DECODIFY', {
-        fontFamily: GAME.FONT,
-        fontSize: '72px',
-        fontStyle: 'bold',
-        color: '#ffffff',
-        stroke: '#102535',
-        strokeThickness: 12,
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 6, '#00000055', 12);
-
-    this.add
-      .text(centerX, 208, 'RESTORE THE LIVING ARCHIVE', {
-        fontFamily: GAME.FONT,
-        fontSize: '18px',
-        fontStyle: 'bold',
-        color: '#b7f0c8',
-      })
-      .setOrigin(0.5);
-
-    this.add.ellipse(centerX, 350, 86, 14, 0x102535, 0.38);
-
-    const hero = this.add.sprite(centerX, 300, PLAYER_SPEC.texture, 0).setScale(3);
+    // Hero spotlight.
+    this.add.ellipse(cx, 358, 160, 24, 0x07131c, 0.48);
+    this.add.ellipse(cx, 353, 104, 10, 0x7ef2d0, 0.18);
+    const hero = this.add.sprite(cx, 294, PLAYER_SPEC.texture, 0).setScale(3.4);
     hero.play('player-run');
-    this.tweens.add({
-      targets: hero,
-      y: 284,
-      duration: 420,
-      yoyo: true,
-      repeat: -1,
-      ease: 'Sine.easeInOut',
-    });
+    this.tweens.add({ targets: hero, y: 278, duration: 520, yoyo: true, repeat: -1, ease: 'Sine.easeInOut' });
 
-    this.add
-      .text(centerX, 392, 'ENTER THE ARCHIVE', {
-        fontFamily: GAME.FONT,
-        fontSize: '24px',
-        fontStyle: 'bold',
-        color: '#ffd166',
-      })
-      .setOrigin(0.5)
-      .setShadow(0, 3, '#00000066', 6);
+    this.add.text(cx, 386, 'A JOURNEY THROUGH FORGOTTEN WORLDS', {
+      fontFamily: GAME.MONO, fontSize: '12px', color: '#dbe7ff',
+      letterSpacing: 1,
+    }).setOrigin(0.5);
 
-    new Button(this, centerX, 452, 'Play', {
-      primary: true,
-      width: 170,
-      height: 42,
-      onClick: () => this.play(),
+    new Button(this, cx, 445, 'ENTER THE ARCHIVE', {
+      primary: true, width: 250, height: 52, onClick: () => this.play(),
     });
-    new Button(this, 110, 54, 'Credits', {
-      width: 150,
-      height: 38,
-      onClick: () => this.toggleCredits(),
+    new Button(this, 106, 46, 'CREDITS', {
+      width: 150, height: 40, onClick: () => this.toggleCredits(),
     });
-    new Button(this, GAME.WIDTH - 110, 54, 'Settings', {
-      width: 150,
-      height: 38,
+    new Button(this, GAME.WIDTH - 106, 46, 'SETTINGS', {
+      width: 150, height: 40,
       onClick: () => {
         this.scene.pause();
         this.scene.launch(SCENES.SETTINGS, { returnTo: SCENES.TITLE });
       },
     });
-
-    this.muteButton = new Button(this, GAME.WIDTH - 110, 102, audio.settings.muted ? 'Sound: Off' : 'Sound: On', {
-      width: 150,
-      height: 34,
+    this.muteButton = new Button(this, GAME.WIDTH - 106, 96, audio.settings.muted ? 'SOUND OFF' : 'SOUND ON', {
+      width: 150, height: 36,
       onClick: () => {
         audio.setMuted(!audio.settings.muted, this);
-        this.muteButton?.setLabel(audio.settings.muted ? 'Sound: Off' : 'Sound: On');
+        this.muteButton?.setLabel(audio.settings.muted ? 'SOUND OFF' : 'SOUND ON');
       },
     });
 
-    this.add
-      .text(
-        centerX,
-        490,
-        'A / D  move   ·   SPACE  jump   ·   SHIFT / X  dash   ·   ESC  pause',
-        {
-          fontFamily: GAME.MONO,
-          fontSize: '13px',
-          color: '#dbe7ff',
-        },
-      )
-      .setOrigin(0.5);
-
-    this.footer = this.add
-      .text(centerX, GAME.HEIGHT - 12, 'ARCHIVE BUILD 1.0   ·   R resets saved progress', {
-        fontFamily: GAME.MONO,
-        fontSize: '12px',
-        color: '#c9d6e8',
-      })
-      .setOrigin(0.5);
+    this.add.rectangle(cx, 496, 700, 1, 0x7ef2d0, 0.25);
+    this.add.text(cx, 514, 'MOVE  A / D     JUMP  SPACE     DASH  SHIFT / X     PAUSE  ESC', {
+      fontFamily: GAME.MONO, fontSize: '11px', color: '#dbe7ff',
+    }).setOrigin(0.5);
+    this.footer = this.add.text(cx, GAME.HEIGHT - 8, 'ARCHIVE BUILD 1.0   ·   PRESS R TWICE TO RESET PROGRESS', {
+      fontFamily: GAME.MONO, fontSize: '9px', color: '#a8bacd',
+    }).setOrigin(0.5);
 
     this.input.once('pointerdown', () => audio.startMusic(this, 'meadow'));
     this.input.keyboard?.once('keydown', () => audio.startMusic(this, 'meadow'));
@@ -200,7 +156,6 @@ export class TitleScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-SPACE', () => this.play());
     this.input.keyboard?.on('keydown-R', () => this.resetProgress());
   }
-
 
   private toggleCredits(): void {
     if (this.creditsPanel) {

@@ -29,14 +29,14 @@ export class ResultScene extends Phaser.Scene {
     this.cameras.main.fadeIn(220, complete ? 14 : 38, complete ? 28 : 20, complete ? 24 : 26);
 
     this.add
-      .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, complete ? 0x10251c : 0x26141a, 0.92)
+      .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, complete ? 0x0d2826 : 0x281923, 0.92)
       .setOrigin(0)
       .setDepth(DEPTH.background);
 
     this.add
-      .text(GAME.WIDTH / 2, 118, complete ? 'LEVEL COMPLETE' : 'GAME OVER', {
+      .text(GAME.WIDTH / 2, 118, complete ? 'ARCHIVE RESTORED' : 'RUN INTERRUPTED', {
         fontFamily: GAME.FONT,
-        fontSize: '54px',
+        fontSize: '48px',
         fontStyle: 'bold',
         color: complete ? '#b7f0c8' : '#ffb4b4',
         stroke: '#0b1220',
