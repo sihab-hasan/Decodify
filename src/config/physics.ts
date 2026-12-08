@@ -10,8 +10,7 @@ import { TUNING_KEY } from './game';
  * See docs/TUNING.md for what each knob does and how to tune it.
  */
 export const TUNING = {
-  // TODO(workshop): tune these with the `~` panel, then paste your values here
-  // (challenge 5).
+  // Tuned defaults for the shipped KIP movement profile.
   /** Downward acceleration, px/s². Arcade physics world gravity. */
   gravity: 1900,
   /** Terminal fall speed, px/s. */

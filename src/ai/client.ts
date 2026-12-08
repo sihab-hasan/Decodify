@@ -2,9 +2,8 @@
  * Optional reference client for FreeLLMAPI or any OpenAI-compatible `/v1` gateway.
  *
  * The default target is FreeLLMAPI (https://freellmapi.co) at
- * `http://localhost:3001/v1`, or any OpenAI-compatible endpoint set via
- * `.env.local`. Nothing imports this module by default, so the starter stays
- * fully offline unless you wire it in.
+ * `http://localhost:3001/v1`. Authentication is injected by the local Vite
+ * proxy or the Vercel serverless proxy; never place provider keys in VITE_ vars.
  *
  * Rules for the optional AI track (see docs/AI.md):
  *   1. read the endpoint and key from env, never hardcode them;
@@ -18,7 +17,6 @@ const REQUEST_TIMEOUT_MS = 25_000;
 
 export interface AiConfig {
   baseUrl: string;
-  apiKey: string;
   model: string;
 }
 
@@ -45,7 +43,6 @@ function env(key: string): string | undefined {
 export function aiConfig(): AiConfig {
   return {
     baseUrl: env('VITE_AI_BASE_URL') ?? DEFAULT_BASE_URL,
-    apiKey: env('VITE_AI_API_KEY') ?? '',
     model: env('VITE_AI_MODEL') ?? DEFAULT_MODEL,
   };
 }
@@ -55,7 +52,7 @@ export function aiConfig(): AiConfig {
  * CORS, timeout, bad status, empty reply) so callers can fall back silently.
  */
 export async function ask(prompt: string, options: AskOptions = {}): Promise<string | null> {
-  const { baseUrl, apiKey, model } = aiConfig();
+  const { baseUrl, model } = aiConfig();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
 
@@ -68,7 +65,6 @@ export async function ask(prompt: string, options: AskOptions = {}): Promise<str
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
       },
       body: JSON.stringify({
         model,

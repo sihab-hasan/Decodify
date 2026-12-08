@@ -1,40 +1,25 @@
-# Put your character art here
+# Optional custom art
 
-This folder is served at the site root, so a file at `public/assets/hero.png`
-is loaded as `assets/hero.png` (never `public/assets/hero.png`).
+This folder is served from the site root. A file at `public/assets/hero.png` is loaded as `assets/hero.png`.
 
-## Demo characters (already here)
+## Included reference assets
 
-These are real, loadable examples. Open them, study the frame layout, then
-replace them with your own art.
+| File | Dimensions | Use |
+| --- | --- | --- |
+| `demo-hero.png` | 256×32 | Legacy 8-frame character strip for reference only |
+| `demo-npc.png` | 32×32 | Single-frame NPC example |
+| `demo-enemy.png` | 64×32 | Two-frame enemy example |
 
-| File             | Size   | What it shows                      |
-| ---------------- | ------ | ---------------------------------- |
-| `demo-hero.png`  | 256×32 | 8-frame hero strip (teal explorer) |
-| `demo-npc.png`   | 32×32  | One NPC (green robot)              |
-| `demo-enemy.png` | 64×32  | 2-frame enemy strip (red slime)    |
+The shipped KIP animation contract is **11 frames of 32×32** (352×32 total):
 
-<img src="demo-hero.png" alt="Eight-frame demo hero strip" width="512">
-
-The hero is eight 32×32 frames in the order **idle, run ×4, jump, fall, hurt**.
-The enemy is two 32×32 frames. The NPC is a single 32×32 image.
-
-The full annotated guide, including the collision boxes and the load pipeline,
-is [`docs/CHARACTERS.md`](../../docs/CHARACTERS.md). To try the demo hero,
-uncomment the matching lines in `PreloadScene.preload()` and set
-`PLAYER_SPEC.texture` to `'demo-hero'`.
-
-## Hero (the player)
-
-Draw **8 frames of 32×32 side by side** on a transparent background:
-
-```
-idle | run | run | run | run | jump | fall | hurt
-  0     1     2     3     4     5     6     7
+```text
+idle | run | run | run | run | jump | fall | hurt | dash | land | death
+  0     1     2     3     4     5     6     7     8     9     10
 ```
 
-Export a **256×32 PNG** named `hero.png`, then in
-`src/scenes/BootScene.ts` → `PreloadScene.preload()`:
+The legacy `demo-hero.png` has only eight frames, so do not assign it to the full KIP animation spec without supplying the three additional state frames or changing the `PLAYER_SPEC.anims` mapping.
+
+## Load a custom sheet
 
 ```ts
 this.load.spritesheet('my-hero', 'assets/hero.png', {
@@ -43,30 +28,6 @@ this.load.spritesheet('my-hero', 'assets/hero.png', {
 });
 ```
 
-Finally set `texture: 'my-hero'` in `src/content/player.ts`.
+Then set `texture: 'my-hero'` in `src/content/player.ts`. For NPC art, load a 32×32 image and set the NPC object's `texture` property in its level JSON.
 
-## NPC (any non-player character)
-
-Draw a **32×32 PNG** with a transparent background, for example
-`npc-smith.png`. Load it with:
-
-```ts
-this.load.image('npc-smith', 'assets/npc-smith.png');
-```
-
-Then use it in a level:
-
-```json
-{ "type": "npc.keeper", "x": 12, "y": 14, "name": "Smith", "texture": "npc-smith" }
-```
-
-## Rules that save time
-
-- Export at **1×**. The game uses `pixelArt: true`; do not upscale in the editor.
-- PNG or WebP only, **never JPEG** for sprites.
-- Keep the feet near the bottom of the 32×32 frame and leave a little empty space
-  around the body so the collision box does not clip.
-- Keep the art your own, CC0, or properly licensed. Record the source in
-  `docs/ASSETS.md` or a `CREDITS.md`.
-
-Full walkthrough: [`docs/CHARACTERS.md`](../docs/CHARACTERS.md).
+See [`docs/CHARACTERS.md`](../../docs/CHARACTERS.md) for the character pipeline and collision-box notes.

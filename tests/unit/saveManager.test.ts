@@ -32,7 +32,17 @@ describe('SaveManager', () => {
     save.recordBest('1-1', { coins: 10, score: 500 });
     save.recordBest('1-1', { coins: 4, score: 900 });
 
-    expect(save.bestFor('1-1')).toEqual({ coins: 10, score: 900 });
+    expect(save.bestFor('1-1')).toEqual({ coins: 10, score: 900, fragments: 0 });
+  });
+
+  it('keeps the best fragment count and reads older score-only records', () => {
+    const storage = memoryStorage();
+    storage.setItem('decodify.save.v1', JSON.stringify({ version: 1, unlocked: ['1-1'], best: { '1-1': { coins: 2, score: 100 } } }));
+    const save = new SaveManager(storage);
+    expect(save.bestFor('1-1')?.fragments).toBe(0);
+    save.recordBest('1-1', { coins: 1, score: 90, fragments: 2 });
+    save.recordBest('1-1', { coins: 1, score: 90, fragments: 1 });
+    expect(save.bestFor('1-1')).toEqual({ coins: 2, score: 100, fragments: 2 });
   });
 
   it('resets to defaults', () => {

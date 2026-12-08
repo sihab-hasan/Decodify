@@ -222,6 +222,21 @@
       "type": "checkpoint.memory",
       "x": 42,
       "y": 13
+    },
+    {
+      "type": "memory.fragment",
+      "x": 7,
+      "y": 12
+    },
+    {
+      "type": "memory.fragment",
+      "x": 30,
+      "y": 12
+    },
+    {
+      "type": "memory.fragment",
+      "x": 53,
+      "y": 10
     }
   ]
 }

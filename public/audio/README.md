@@ -1,30 +1,5 @@
-# Put your audio here
+# Audio assets
 
-The base game is **silent on purpose**. Sound is
-[challenge 11](../docs/CHALLENGES.md#challenge-11--give-it-a-voice), an opt-in.
+The shipped Decodify build does not require external audio files. `src/systems/AudioManager.ts` synthesizes the ambient world score and gameplay cues with the Web Audio API, then applies the persisted master/music/SFX settings and mute state.
 
-Suggested files:
-
-| Key     | File        | When                |
-| ------- | ----------- | ------------------- |
-| `jump`  | `jump.wav`  | player jumps        |
-| `coin`  | `coin.wav`  | coin collected      |
-| `stomp` | `stomp.wav` | enemy stomped       |
-| `music` | `music.ogg` | looping level theme |
-
-Load them in `src/scenes/BootScene.ts` → `PreloadScene.preload()`:
-
-```ts
-this.load.audio('jump', 'audio/jump.wav');
-this.load.audio('music', 'audio/music.ogg');
-```
-
-Keep files small, and guard playback so deleting this folder never breaks the
-game:
-
-```ts
-if (scene.sound.get(key)) scene.sound.play(key, { volume: 0.6 });
-```
-
-Only use audio you can license. Record the source and license in
-`docs/ASSETS.md` or a `CREDITS.md`.
+Optional licensed audio files may be added later through `AudioManager.loadOptional()` and `AudioManager.play()`. Keep the synthesized cues as a safe fallback so a missing file can never block boot or level completion. Record the source and license of every external file before distribution.

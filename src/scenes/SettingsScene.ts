@@ -2,10 +2,12 @@ import Phaser from 'phaser';
 import { GAME, SCENES } from '@/config/game';
 import { audio, type AudioCategory } from '@/systems/AudioManager';
 import { Button } from '@/ui/Button';
+import { isReducedEffects, setReducedEffects } from '@/systems/Preferences';
 
 export class SettingsScene extends Phaser.Scene {
   private values!: Record<'master' | AudioCategory, Phaser.GameObjects.Text>;
   private muteLabel!: Phaser.GameObjects.Text;
+  private effectsLabel!: Phaser.GameObjects.Text;
   private returnTo?: string;
 
   constructor() {
@@ -17,10 +19,10 @@ export class SettingsScene extends Phaser.Scene {
     audio.apply(this);
     this.add.rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x05080d, 0.86).setOrigin(0);
     this.add
-      .rectangle(GAME.WIDTH / 2, GAME.HEIGHT / 2, 520, 440, 0x101a28, 0.98)
+      .rectangle(GAME.WIDTH / 2, GAME.HEIGHT / 2, 520, 500, 0x101a28, 0.98)
       .setStrokeStyle(2, 0x7ef2d0, 0.7);
     this.add
-      .text(GAME.WIDTH / 2, 112, 'SETTINGS', {
+      .text(GAME.WIDTH / 2, 64, 'SETTINGS', {
         fontFamily: GAME.FONT,
         fontSize: '38px',
         fontStyle: 'bold',
@@ -28,15 +30,19 @@ export class SettingsScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    this.add.text(GAME.WIDTH / 2, 108, 'MOVE  A/D OR ARROWS    JUMP  SPACE    DASH  SHIFT/X    PAUSE  ESC/P', {
+      fontFamily: GAME.MONO, fontSize: '10px', color: '#9fb4cc', align: 'center',
+    }).setOrigin(0.5);
+
     this.values = {
       master: this.add.text(0, 0, '', this.valueStyle()).setOrigin(0.5),
       music: this.add.text(0, 0, '', this.valueStyle()).setOrigin(0.5),
       sfx: this.add.text(0, 0, '', this.valueStyle()).setOrigin(0.5),
     };
     const rows: Array<{ key: 'master' | AudioCategory; label: string; y: number }> = [
-      { key: 'master', label: 'Master volume', y: 198 },
-      { key: 'music', label: 'Music volume', y: 258 },
-      { key: 'sfx', label: 'Sound effects', y: 318 },
+      { key: 'master', label: 'Master volume', y: 148 },
+      { key: 'music', label: 'Music volume', y: 206 },
+      { key: 'sfx', label: 'Sound effects', y: 264 },
     ];
 
     for (const row of rows) {
@@ -61,13 +67,24 @@ export class SettingsScene extends Phaser.Scene {
     }
 
     this.muteLabel = this.add
-      .text(GAME.WIDTH / 2, 374, '', {
+      .text(GAME.WIDTH / 2, 318, '', {
         fontFamily: GAME.FONT,
         fontSize: '16px',
         color: '#ffd166',
       })
       .setOrigin(0.5);
-    new Button(this, GAME.WIDTH / 2, 414, 'Toggle mute', {
+    this.effectsLabel = this.add
+      .text(GAME.WIDTH / 2, 350, '', { fontFamily: GAME.FONT, fontSize: '14px', color: '#b7f0c8' })
+      .setOrigin(0.5);
+    new Button(this, GAME.WIDTH / 2, 384, 'Toggle reduced effects', {
+      width: 220,
+      height: 36,
+      onClick: () => {
+        setReducedEffects(!isReducedEffects());
+        this.refresh();
+      },
+    });
+    new Button(this, GAME.WIDTH / 2, 430, 'Toggle mute', {
       width: 180,
       height: 40,
       onClick: () => {
@@ -75,7 +92,7 @@ export class SettingsScene extends Phaser.Scene {
         this.refresh();
       },
     });
-    new Button(this, GAME.WIDTH / 2, 468, 'Back', {
+    new Button(this, GAME.WIDTH / 2, 480, 'Back', {
       width: 180,
       height: 40,
       primary: true,
@@ -101,6 +118,7 @@ export class SettingsScene extends Phaser.Scene {
       this.values[key].setText(`${Math.round(settings[key] * 100)}%`);
     }
     this.muteLabel.setText(`Audio is ${settings.muted ? 'muted' : 'on'}`);
+    this.effectsLabel.setText(`Reduced visual effects: ${isReducedEffects() ? 'ON' : 'OFF'}`);
   }
 
   private close(): void {

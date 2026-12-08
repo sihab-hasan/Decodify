@@ -13,7 +13,7 @@ Canvas at boot. Path B is how you replace that placeholder art with your own.
 The rest of this page is mostly Path B, because that is where “where do I put
 my drawing?” usually goes wrong.
 
-<img src="images/character-pipeline.png" alt="Draw an 8-frame strip, export a 256×32 PNG, save it in public/assets, preload it under a texture key, and point PLAYER_SPEC.texture at that key." width="900">
+<img src="images/character-pipeline.png" alt="Draw an 11-frame strip, export a 352×32 PNG, save it in public/assets, preload it under a texture key, and point PLAYER_SPEC.texture at that key." width="900">
 
 ---
 
@@ -24,26 +24,13 @@ files — not mockups. Use them to see the pipeline work before you draw anythin
 
 | File                           | Size   | What it is                         |
 | ------------------------------ | ------ | ---------------------------------- |
-| `public/assets/demo-hero.png`  | 256×32 | 8-frame hero strip (teal explorer) |
+| `public/assets/demo-hero.png`  | 256×32 | Legacy 8-frame hero strip (teal explorer) |
 | `public/assets/demo-npc.png`   | 32×32  | One friendly NPC (green robot)     |
 | `public/assets/demo-enemy.png` | 64×32  | 2-frame enemy strip (red slime)    |
 
-<img src="../public/assets/demo-hero.png" alt="The demo hero strip: eight 32×32 frames" width="512">
+<img src="../public/assets/demo-hero.png" alt="Legacy demo hero strip: eight 32×32 frames" width="512">
 
-**See the demo hero in game (30 seconds):**
-
-1. In `src/scenes/BootScene.ts` → `PreloadScene.preload()`, uncomment:
-   ```ts
-   this.load.spritesheet('demo-hero', 'assets/demo-hero.png', {
-     frameWidth: 32,
-     frameHeight: 32,
-   });
-   ```
-2. In `src/content/player.ts`, set `texture: 'demo-hero'`.
-3. Run `npm run dev`. The hero on the title screen and in every level is now
-   the teal demo character.
-4. Change it back to `texture: 'hero'`, then replace `demo-hero.png` with your
-   own drawing and repeat.
+**Note:** the included `demo-hero.png` is an older 8-frame example. It is useful for studying the art pipeline, but it does not include KIP's dash, landing and death frames. Use an 11-frame (352×32) sheet for the shipped player animation contract.
 
 To see the demo NPC, uncomment `this.load.image('demo-npc', 'assets/demo-npc.png')`
 and put `"texture": "demo-npc"` on an NPC object in a level.
@@ -57,7 +44,7 @@ public/
   assets/        ← character art goes here (this folder exists now)
     hero.png
     npc-smith.png
-  audio/         ← optional sound (challenge 11)
+  audio/         ← optional audio files (procedural synth is built in)
 ```
 
 `public/` is special in Vite: files inside it are served from the site **root**.
@@ -101,7 +88,7 @@ frame:   0      1    2    3    4      5     6     7
         idle   run  run  run  run   jump  fall  hurt
 ```
 
-So the canvas is **256×32** (8 × 32) and the file is `public/assets/hero.png`.
+So the canvas is **352×32** (8 × 32) and the file is `public/assets/hero.png`.
 More frames than eight are fine _only_ if you also update the arrays in
 `PLAYER_SPEC.anims`; the animation names are data, not scene code.
 
@@ -238,7 +225,7 @@ Then the level only needs `{ "type": "npc.smith", "x": 12, "y": 14 }`.
 ## Enemies and other characters
 
 - **Recolour only?** Subclass `Walker` and call `this.setTint(0xff7a9c)`.
-  No image and no animation work. See challenge 10.
+  No external image is required; the procedural character textures are used by default.
 - **New enemy art?** Copy `Walker` to a new class, pass your texture key to
   `super(...)`, and create your own animation. The `walker-walk` animation is
   hard-wired to the built-in walker strip, so a new enemy needs its own
@@ -310,7 +297,7 @@ If you do not want image files at all, edit the drawing functions in
 
 They use plain Canvas 2D: `fillRect`, paths, gradients, arcs. Change colours,
 add a hat, or replace the whole silhouette. Reload and it is in the game. This
-is the fastest path for a workshop because there is nothing to export or
+is the fastest path for a local iteration because there is nothing to export or
 preload.
 
 ---

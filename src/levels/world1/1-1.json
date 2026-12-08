@@ -153,6 +153,21 @@
       "type": "goal",
       "x": 61,
       "y": 14
+    },
+    {
+      "type": "memory.fragment",
+      "x": 8,
+      "y": 12
+    },
+    {
+      "type": "memory.fragment",
+      "x": 31,
+      "y": 10
+    },
+    {
+      "type": "memory.fragment",
+      "x": 44,
+      "y": 13
     }
   ]
 }

@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { GAME, SCENES } from '@/config/game';
+import { DEPTH, GAME, SCENES } from '@/config/game';
 import { loadTuningOverrides } from '@/config/physics';
 import { resolveTheme } from '@/config/theme';
 import { registerAnimations } from '@/core/animations';
@@ -30,11 +30,8 @@ export class BootScene extends Phaser.Scene {
 }
 
 /**
- * Preload: the place to load external files.
- *
- * The starter has none, so this scene is instant. It is still here because
- * every workshop participant eventually adds a sprite, and this is where it
- * goes. See docs/CHARACTERS.md for the full draw → export → load walkthrough.
+ * Preload: load optional custom artwork before registering the player animations.
+ * The shipped build uses procedural textures, so this scene can complete instantly.
  */
 export class PreloadScene extends Phaser.Scene {
   constructor() {
@@ -42,8 +39,7 @@ export class PreloadScene extends Phaser.Scene {
   }
 
   preload(): void {
-    // Ready-made examples live in public/assets/demo-*.png. Uncomment to try
-    // them before drawing your own (see docs/CHARACTERS.md).
+    // Optional custom sprite sheets can be loaded here; see docs/CHARACTERS.md.
     // this.load.spritesheet('demo-hero', 'assets/demo-hero.png', {
     //   frameWidth: 32,
     //   frameHeight: 32,
@@ -54,7 +50,7 @@ export class PreloadScene extends Phaser.Scene {
     //   frameHeight: 32,
     // });
     //
-    // Your hero: an 8-frame strip, 32×32 per frame (256×32 total).
+    // Custom KIP artwork: an 11-frame strip, 32×32 per frame (352×32 total).
     // this.load.spritesheet('my-hero', 'assets/hero.png', {
     //   frameWidth: 32,
     //   frameHeight: 32,
@@ -78,6 +74,8 @@ export class PreloadScene extends Phaser.Scene {
 export class TitleScene extends Phaser.Scene {
   private resetArmed = false;
   private footer!: Phaser.GameObjects.Text;
+  private muteButton?: Button;
+  private creditsPanel?: Phaser.GameObjects.Container;
 
   constructor() {
     super(SCENES.TITLE);
@@ -152,12 +150,26 @@ export class TitleScene extends Phaser.Scene {
       height: 42,
       onClick: () => this.play(),
     });
+    new Button(this, 110, 54, 'Credits', {
+      width: 150,
+      height: 38,
+      onClick: () => this.toggleCredits(),
+    });
     new Button(this, GAME.WIDTH - 110, 54, 'Settings', {
       width: 150,
       height: 38,
       onClick: () => {
         this.scene.pause();
         this.scene.launch(SCENES.SETTINGS, { returnTo: SCENES.TITLE });
+      },
+    });
+
+    this.muteButton = new Button(this, GAME.WIDTH - 110, 102, audio.settings.muted ? 'Sound: Off' : 'Sound: On', {
+      width: 150,
+      height: 34,
+      onClick: () => {
+        audio.setMuted(!audio.settings.muted, this);
+        this.muteButton?.setLabel(audio.settings.muted ? 'Sound: Off' : 'Sound: On');
       },
     });
 
@@ -182,9 +194,40 @@ export class TitleScene extends Phaser.Scene {
       })
       .setOrigin(0.5);
 
+    this.input.once('pointerdown', () => audio.startMusic(this, 'meadow'));
+    this.input.keyboard?.once('keydown', () => audio.startMusic(this, 'meadow'));
     this.input.keyboard?.on('keydown-ENTER', () => this.play());
     this.input.keyboard?.on('keydown-SPACE', () => this.play());
     this.input.keyboard?.on('keydown-R', () => this.resetProgress());
+  }
+
+
+  private toggleCredits(): void {
+    if (this.creditsPanel) {
+      this.creditsPanel.destroy(true);
+      this.creditsPanel = undefined;
+      return;
+    }
+
+    const panel = this.add.container(GAME.WIDTH / 2, GAME.HEIGHT / 2).setDepth(DEPTH.overlay);
+    const background = this.add.rectangle(0, 0, 520, 300, 0x101a28, 0.98).setStrokeStyle(2, 0x7ef2d0, 0.8);
+    const heading = this.add.text(0, -105, 'ARCHIVE CREDITS', {
+      fontFamily: GAME.FONT, fontSize: '28px', fontStyle: 'bold', color: '#ffffff',
+    }).setOrigin(0.5);
+    const copy = this.add.text(0, -24,
+      'DECODIFY — RESTORE THE LIVING ARCHIVE\n\nOriginal characters, level layouts and procedural art.\nProcedural synth audio generated at runtime.\nBuilt with Phaser 3.90, TypeScript and Vite.', {
+        fontFamily: GAME.MONO, fontSize: '13px', color: '#dbe7ff', align: 'center', lineSpacing: 8,
+      }).setOrigin(0.5);
+    panel.add([background, heading, copy]);
+    this.creditsPanel = panel;
+    const closeButton = new Button(this, 0, 108, 'Close credits', {
+      width: 160, height: 36, onClick: () => {
+        this.creditsPanel?.destroy(true);
+        this.creditsPanel = undefined;
+      },
+    });
+    closeButton.setDepth(DEPTH.overlay + 1);
+    panel.add(closeButton);
   }
 
   private play(): void {

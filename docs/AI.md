@@ -1,8 +1,6 @@
-# Optional AI track (up to +15% bonus): dynamic content
+# Optional runtime AI dialogue
 
-> **How scoring works:** The base game accounts for 100% of the core rubric (`30% Gameplay, 25% Technical, 25% Creativity, 20% Craft`). Shipping a working runtime AI feature (generated levels, NPCs, or dialogue) earns **up to +15% bonus**, provided the game still plays normally when the model is slow, wrong, or offline.
-
-This guide is optional. The base game never imports an AI module and never makes a network request. Everything below is a seam you can wire in when ready.
+This guide is optional. The game can request short, context-aware dialogue for Archive NPCs, but it never waits for the model and always keeps the authored JSON dialogue as its fallback.
 
 ---
 
@@ -14,24 +12,23 @@ This guide is optional. The base game never imports an AI module and never makes
    playing, apply the result when it arrives.
 3. **Validate everything.** A model can return a ragged map, an unknown entity,
    or prose inside JSON. Treat output as untrusted input.
-4. **Keep keys out of git.** Endpoint and key come from `.env.local` (ignored)
-   or a proxy you control. Never hardcode them.
+4. **Keep keys out of git.** Endpoint and key come from server-only environment variables in `.env.local` (ignored) or a serverless proxy you control. Never expose a private key through a `VITE_` variable.
 5. **Time-box it.** One strong demo beats three half-wired ones.
 
 ---
 
-## What the kit already provides
+## What the game already provides
 
 | File                         | What it does                                                          |
 | ---------------------------- | --------------------------------------------------------------------- |
 | `src/ai/client.ts`           | `ask`, `askJson`, `askLines` for any OpenAI-compatible `/v1` endpoint |
-| `.env.example`               | The three variables you copy into `.env.local`                        |
+| `.env.example`               | Safe local server-side gateway configuration template                |
 | `vite.config.ts`             | `/llm` dev proxy → `FREELLMAPI_URL` (default `http://localhost:3001`) |
 | `src/levels/worlds.ts`       | `registerLevel(level)` + `getLevel(id)` for runtime levels            |
 | `src/entities/Npc.ts`        | `setLines(lines)` to replace dialogue after creation                  |
 | `src/utils/validateLevel.ts` | `validateLevel()` / `assertValidLevel()` for generated maps           |
 
-Nothing is wired in. You choose the feature.
+The Archive NPC integration is wired into `GameScene`: it sends the current NPC role, level, world theme, nearby hazard, score/coin progress and fragment count. The request runs asynchronously, retries once at most, validates three short lines and only replaces the authored dialogue while the same NPC and scene are still active.
 
 ---
 
@@ -55,14 +52,14 @@ cp .env.example .env.local
 
 ```dotenv
 VITE_AI_BASE_URL=/llm/v1
-VITE_AI_API_KEY=your-unified-key
 VITE_AI_MODEL=auto
 FREELLMAPI_URL=http://localhost:3001
+FREELLMAPI_API_KEY=your-unified-key
 ```
 
 ### Option B: Any OpenAI-compatible `/v1` endpoint
 
-Point `FREELLMAPI_URL` at the provider's base URL (e.g., `https://api.groq.com/openai` or `https://generativelanguage.googleapis.com/v1beta/openai` with `VITE_AI_BASE_URL=/llm`), and set `VITE_AI_API_KEY` and `VITE_AI_MODEL` in `.env.local`. Never commit `.env.local`.
+Point `FREELLMAPI_URL` at the provider's OpenAI-compatible base URL ending in `/v1`, and set `FREELLMAPI_API_KEY` plus `VITE_AI_MODEL` in `.env.local`. The key is read only by the Vite proxy; it is never bundled into browser code. Never commit `.env.local`.
 
 Start the game:
 
@@ -71,8 +68,7 @@ npm run dev
 ```
 
 The browser calls `/llm/v1/chat/completions`; Vite forwards it to
-`http://localhost:3001/v1/chat/completions`. That avoids CORS without writing a
-server.
+`http://localhost:3001/v1/chat/completions` and injects the server-only key. That avoids CORS and keeps the key out of the client bundle.
 
 ### Verify in ten seconds
 
@@ -282,19 +278,22 @@ success case.
 
 The Vite proxy only exists in `npm run dev`. A production build is static, so:
 
-- **Best:** a tiny serverless function (Vercel/Netlify) that holds the key and
-  forwards `/api/llm/*` to your gateway. Point `VITE_AI_BASE_URL` at it.
+- **Vercel:** this repository includes `api/llm.ts` plus a rewrite from
+  `/llm/v1/chat/completions`. Configure `FREELLMAPI_URL` and
+  `FREELLMAPI_API_KEY` as server-side Vercel environment variables.
+- **Other static hosts:** core gameplay remains fully playable; without a
+  server-side proxy the NPC uses authored fallback dialogue.
 - **Acceptable for a local demo:** run the gateway on the judging machine and
   keep the dev server. Do not ship a real key in the bundle.
 - **Never:** commit `.env.local`, or put a provider key in `import.meta.env`
   with a `VITE_` prefix. Anything `VITE_`-prefixed is public.
 
-`VITE_AI_BASE_URL` is public by design (it is a URL). `VITE_AI_API_KEY` is only
-acceptable for a throwaway local key on a machine you control.
+`VITE_AI_BASE_URL` and `VITE_AI_MODEL` are public configuration.
+`FREELLMAPI_API_KEY` is server-only and must never use a `VITE_` prefix.
 
 ---
 
-## 9. Judging checklist
+## Verification checklist
 
 - [ ] Game boots and completes with the gateway **off**.
 - [ ] One AI feature visibly changes the game (level, cast, or dialogue).
@@ -314,7 +313,7 @@ acceptable for a throwaway local key on a machine you control.
 | -------------------------------- | ------------------------------------------ | ------------------------------------------------------------ |
 | `fetch('/llm/v1/models')` is 404 | gateway not on `:3001`, or wrong base path | set `FREELLMAPI_URL`; confirm `/v1` is the API root          |
 | Browser CORS error               | calling the gateway URL directly           | use `/llm/v1` through the dev proxy                          |
-| `401` / `403`                    | missing or wrong unified key               | set `VITE_AI_API_KEY` in `.env.local`, restart `npm run dev` |
+| `401` / `403`                    | missing or wrong unified key               | set `FREELLMAPI_API_KEY` in `.env.local`, restart `npm run dev` |
 | Always `null`                    | gateway down, timeout, or model error      | check the gateway logs; call `/v1/models` first              |
 | Level starts then crashes        | invalid LevelDef slipped past validation   | call `validateLevel` in the `askJson` guard                  |
 | Dialogue never changes           | request finished after scene restart       | guard with `npc.active`; keep authored fallback lines        |
@@ -322,10 +321,9 @@ acceptable for a throwaway local key on a machine you control.
 
 ---
 
-## The one-paragraph version
+## ## Summary
 
-Run FreeLLMAPI locally, copy `.env.example` to `.env.local`, and the kit can ask
-an OpenAI-compatible model for text and JSON. Use `askLines` to rewrite NPC
+Run an OpenAI-compatible gateway locally, copy `.env.example` to `.env.local`, and configure the server-only `FREELLMAPI_API_KEY`. The game can ask an OpenAI-compatible model for short NPC dialogue and keeps authored lines when the gateway is unavailable. Use `askLines` to rewrite NPC
 dialogue, `askJson` + `validateLevel` + `registerLevel` to generate a playable
 level, and the same seams to build a cast. Keep authored content as the
 fallback, never await inside the game loop, validate every response, and demo

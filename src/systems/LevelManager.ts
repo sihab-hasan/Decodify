@@ -2,6 +2,7 @@ import Phaser from 'phaser';
 import { DEPTH, GAME } from '@/config/game';
 import { createEntity } from '@/core/Registry';
 import { TEX } from '@/core/textures';
+import { resolveTheme } from '@/config/theme';
 import { levelHeight, levelWidth, kindForChar } from '@/data/legend';
 import { Spring } from '@/entities/Spring';
 import { Spikes } from '@/entities/Spikes';
@@ -9,6 +10,7 @@ import { tileCenter } from '@/utils/math';
 import type { GameScene } from '@/scenes/GameScene';
 import type { Goal } from '@/entities/Goal';
 import type { LevelDef, TileKind } from '@/types';
+import { gameState } from '@/systems/GameState';
 
 /**
  * Turns a level definition into a playable world.
@@ -35,11 +37,13 @@ export class LevelManager {
 
   private solidGrid = new Set<string>();
   private spawned: Phaser.GameObjects.GameObject[] = [];
+  private readonly theme: ReturnType<typeof resolveTheme>;
 
   constructor(
     private scene: GameScene,
     private def: LevelDef,
   ) {
+    this.theme = resolveTheme(def.theme);
     this.tileSize = def.tileSize ?? GAME.TILE_SIZE;
     this.widthTiles = levelWidth(def);
     this.heightTiles = levelHeight(def);
@@ -90,14 +94,17 @@ export class LevelManager {
           case 'solid': {
             this.solidGrid.add(`${x},${y}`);
             const exposedTop = this.kindAt(x, y - 1) !== 'solid';
-            this.scene.add
+            const tile = this.scene.add
               .image(px, py, exposedTop ? TEX.tileGrass : TEX.tileDirt)
               .setDepth(DEPTH.tiles);
+            if (this.theme.tileTint) tile.setTint(this.theme.tileTint);
             break;
           }
-          case 'oneway':
-            this.scene.add.image(px, py, TEX.tileOneway).setDepth(DEPTH.oneway);
+          case 'oneway': {
+            const tile = this.scene.add.image(px, py, TEX.tileOneway).setDepth(DEPTH.oneway);
+            if (this.theme.onewayTint) tile.setTint(this.theme.onewayTint);
             break;
+          }
           case 'spike':
             this.spawned.push(new Spikes(this.scene, px, py));
             break;
@@ -154,8 +161,13 @@ export class LevelManager {
 
   private spawnObjects(): void {
     for (const spec of this.def.objects ?? []) {
+      const pickupId = `${spec.type}:${spec.x}:${spec.y}`;
+      if ((spec.type === 'coin' || spec.type === 'memory.fragment') && gameState.isPickupCollected(pickupId)) {
+        continue;
+      }
       const world = {
         ...spec,
+        pickupId,
         x: tileCenter(spec.x, this.tileSize),
         y: tileCenter(spec.y, this.tileSize),
       };

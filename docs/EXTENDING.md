@@ -183,13 +183,13 @@ through it and it will fall through the floor.
 
 ### Change the art only
 
-The hero contract is an 8-frame strip, each frame 32×32, in this order:
+The KIP sheet contract is an 11-frame strip, each frame 32×32, in this order:
 
 ```
-0 idle | 1 2 3 4 run | 5 jump | 6 fall | 7 hurt
+0 idle | 1–4 run | 5 jump | 6 fall | 7 hurt | 8 dash | 9 land | 10 death
 ```
 
-1. Save your sheet as `public/assets/hero.png` at 256×32.
+1. Save your sheet as `public/assets/hero.png` at 352×32.
 2. Load it in `src/scenes/BootScene.ts` → `PreloadScene.preload()`:
 
    ```ts
@@ -271,7 +271,7 @@ registerEntity('gem', (scene, spec) => new Gem(scene, spec.x, spec.y));
 that group with the player. The score is added by the existing coin handler, so
 new pickups work with zero scene changes.
 
-For bonus points, challenge 6 adds a `bonusScore` field to `Coin` and two lines
+A custom collectible can add a `bonusScore` field to `Coin` and a few lines
 to the handler.
 
 If you want a pickup with _different_ behaviour (health, keys, power-ups), use
@@ -351,7 +351,7 @@ new art.
 ## 8. Audio
 
 The base game is silent: no `AudioManager`, no mute key, no files. Adding sound
-is [challenge 11](CHALLENGES.md#challenge-11--give-it-a-voice), an opt-in rather
+is an optional audio integration rather
 than a gap. The seams:
 
 1. put files in `public/audio/`,
@@ -380,5 +380,5 @@ version:
 - `validateLevel()` — reject bad generated maps before they load.
 
 Keep authored content as the fallback; the game must play with the gateway
-off. This is the highest-impact extension in the workshop, and projects that
+off. This is the highest-impact extension, and projects that
 ship it have a clear judging advantage.

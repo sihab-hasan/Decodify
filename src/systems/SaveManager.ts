@@ -10,6 +10,7 @@ export interface StorageLike {
 export interface BestEntry {
   coins: number;
   score: number;
+  fragments?: number;
 }
 
 export interface SaveData {
@@ -62,14 +63,25 @@ export class SaveManager {
 
   private migrate(raw: Partial<SaveData>): SaveData {
     if (raw.version !== 1) return defaultSave();
-    return {
-      version: 1,
-      unlocked:
-        Array.isArray(raw.unlocked) && raw.unlocked.length > 0
-          ? [...new Set([...DEFAULT_UNLOCKED, ...raw.unlocked])]
-          : [...DEFAULT_UNLOCKED],
-      best: raw.best && typeof raw.best === 'object' ? raw.best : {},
-    };
+
+    const unlocked = Array.isArray(raw.unlocked) && raw.unlocked.length > 0
+      ? [...new Set([...DEFAULT_UNLOCKED, ...raw.unlocked.filter((id): id is string => typeof id === 'string')])]
+      : [...DEFAULT_UNLOCKED];
+
+    const best: Record<string, BestEntry> = {};
+    if (raw.best && typeof raw.best === 'object') {
+      for (const [id, entry] of Object.entries(raw.best as Record<string, unknown>)) {
+        if (!entry || typeof entry !== 'object') continue;
+        const value = entry as Partial<BestEntry>;
+        best[id] = {
+          coins: typeof value.coins === 'number' && Number.isFinite(value.coins) ? Math.max(0, value.coins) : 0,
+          score: typeof value.score === 'number' && Number.isFinite(value.score) ? Math.max(0, value.score) : 0,
+          fragments: typeof value.fragments === 'number' && Number.isFinite(value.fragments) ? Math.max(0, value.fragments) : 0,
+        };
+      }
+    }
+
+    return { version: 1, unlocked, best };
   }
 
   private persist(): void {
@@ -120,6 +132,7 @@ export class SaveManager {
     this.data.best[levelId] = {
       coins: Math.max(previous?.coins ?? 0, entry.coins),
       score: Math.max(previous?.score ?? 0, entry.score),
+      fragments: Math.max(previous?.fragments ?? 0, entry.fragments ?? 0),
     };
     this.persist();
   }

@@ -2,6 +2,9 @@ import Phaser from 'phaser';
 import { DEPTH, GAME, SCENES } from '@/config/game';
 import { Button } from '@/ui/Button';
 import { input } from '@/systems/InputManager';
+import { audio } from '@/systems/AudioManager';
+import type { GameScene } from '@/scenes/GameScene';
+import { gameState } from '@/systems/GameState';
 
 /** Pause overlay. Runs above the frozen game scene. */
 export class PauseScene extends Phaser.Scene {
@@ -14,6 +17,7 @@ export class PauseScene extends Phaser.Scene {
   create(data: { levelId?: string }): void {
     this.levelId = data.levelId ?? '1-1';
     input.clearTransient();
+    audio.playCue(this, 'ui');
 
     this.add
       .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x05080d, 0.72)
@@ -62,11 +66,15 @@ export class PauseScene extends Phaser.Scene {
   }
 
   private resume(): void {
+    const game = this.scene.get(SCENES.GAME) as GameScene;
+    audio.startMusic(game, game.levelDef?.theme ?? 'meadow');
+    audio.playCue(this, 'ui');
     this.scene.resume(SCENES.GAME);
     this.scene.stop();
   }
 
   private restart(): void {
+    gameState.restartLevel();
     const manager = this.scene.manager;
     manager.stop(SCENES.PAUSE);
     manager.stop(SCENES.HUD);

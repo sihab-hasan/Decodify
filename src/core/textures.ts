@@ -2,7 +2,7 @@ import Phaser from 'phaser';
 import { seededRandom } from '@/utils/math';
 
 /**
- * All art in the starter is **generated at runtime** with the canvas API.
+ * The shipped art is generated at runtime with the canvas API.
  *
  * That is a deliberate choice:
  *  - no external asset downloads, no licensing questions
@@ -25,6 +25,7 @@ export const TEX = {
   needlewing: 'needlewing',
   frayBulb: 'fray-bulb',
   memoryAnchor: 'memory-anchor',
+  memoryFragment: 'memory-fragment',
   shieldMite: 'shield-mite',
   warden: 'archive-warden',
   particle: 'particle',
@@ -33,9 +34,9 @@ export const TEX = {
   tileOneway: 'tile-oneway',
 } as const;
 
-/** The hero sheet is 8 frames of 32×32, laid out left to right. */
+/** The KIP sheet is 11 frames of 32×32, laid out left to right. */
 export const HERO_FRAME_SIZE = 32;
-export const HERO_FRAME_COUNT = 8;
+export const HERO_FRAME_COUNT = 11;
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -394,6 +395,36 @@ function drawMemoryAnchor(ctx: Ctx): void {
   ctx.stroke();
 }
 
+function drawMemoryFragment(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+  ctx.save();
+  ctx.shadowColor = '#7ef2d0';
+  ctx.shadowBlur = 8;
+  ctx.fillStyle = '#7ef2d0';
+  ctx.beginPath();
+  ctx.moveTo(16, 2);
+  ctx.lineTo(27, 12);
+  ctx.lineTo(22, 27);
+  ctx.lineTo(10, 27);
+  ctx.lineTo(5, 12);
+  ctx.closePath();
+  ctx.fill();
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = '#153b4a';
+  ctx.beginPath();
+  ctx.moveTo(16, 7);
+  ctx.lineTo(22, 13);
+  ctx.lineTo(19, 23);
+  ctx.lineTo(13, 23);
+  ctx.lineTo(10, 13);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#fff6d6';
+  circle(ctx, 14, 12, 2);
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawShieldMite(ctx: Ctx): void {
   ctx.clearRect(0, 0, 32, 32);
 
@@ -476,6 +507,9 @@ function drawHero(ctx: Ctx): void {
     const phase = isRun ? index - 1 : 0;
     const bob = isRun && phase % 2 === 1 ? 1 : 0;
     const hurt = index === 7;
+    const dash = index === 8;
+    const landing = index === 9;
+    const death = index === 10;
 
     let footA = 26;
     let footB = 26;
@@ -499,9 +533,19 @@ function drawHero(ctx: Ctx): void {
       // fall: feet spread
       offA = -8;
       offB = 4;
-    } else if (hurt) {
+    } else if (hurt || death) {
       footA = 25;
       footB = 25;
+      offA = -8;
+      offB = 4;
+    } else if (dash) {
+      footA = 24;
+      footB = 24;
+      offA = -9;
+      offB = 5;
+    } else if (landing) {
+      footA = 27;
+      footB = 27;
       offA = -8;
       offB = 4;
     }
@@ -515,10 +559,10 @@ function drawHero(ctx: Ctx): void {
 
     // body
     ctx.fillStyle = body;
-    rounded(ctx, ox + 8, 7 + bob, 16, 20, 7);
+    rounded(ctx, ox + (dash ? 6 : 8), (landing ? 9 : 7) + bob, dash ? 20 : 16, death ? 17 : 20, 7);
     ctx.fill();
     ctx.fillStyle = bodyDark;
-    rounded(ctx, ox + 8, 21 + bob, 16, 6, 5);
+    rounded(ctx, ox + (dash ? 6 : 8), (death ? 20 : 21) + bob, dash ? 20 : 16, 6, 5);
     ctx.fill();
 
     // Archive antenna and signal lantern
@@ -545,7 +589,7 @@ function drawHero(ctx: Ctx): void {
     circle(ctx, ox + 20, 12.5 + bob, 2.9);
     ctx.fill();
 
-    if (hurt) {
+    if (hurt || death) {
       ctx.strokeStyle = ink;
       ctx.lineWidth = 1.4;
       [13, 20].forEach((x) => {
@@ -566,7 +610,7 @@ function drawHero(ctx: Ctx): void {
 
     // arms
     ctx.fillStyle = body;
-    if (index === 5) {
+    if (index === 5 || dash || death) {
       rounded(ctx, ox + 5, 10 + bob, 4, 8, 2);
       ctx.fill();
     } else {
@@ -576,10 +620,16 @@ function drawHero(ctx: Ctx): void {
       ctx.fill();
     }
 
+    if (death) {
+      ctx.fillStyle = '#ff5964';
+      circle(ctx, ox + 25, 7, 2);
+      ctx.fill();
+    }
+
     // outline
     ctx.strokeStyle = 'rgba(36, 26, 18, 0.55)';
     ctx.lineWidth = 1;
-    rounded(ctx, ox + 8, 7 + bob, 16, 20, 7);
+    rounded(ctx, ox + (dash ? 6 : 8), (landing ? 9 : 7) + bob, dash ? 20 : 16, death ? 17 : 20, 7);
     ctx.stroke();
 
     ctx.restore();
@@ -600,8 +650,8 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.needlewing, 32, 32, drawNeedlewing);
   makeCanvas(scene, TEX.frayBulb, 32, 32, drawFrayBulb);
   makeCanvas(scene, TEX.memoryAnchor, 32, 32, drawMemoryAnchor);
+  makeCanvas(scene, TEX.memoryFragment, 32, 32, drawMemoryFragment);
   makeCanvas(scene, TEX.shieldMite, 32, 32, drawShieldMite);
-  makeCanvas(scene, TEX.warden, 64, 64, drawArchiveWarden);
   makeCanvas(scene, TEX.warden, 64, 64, drawArchiveWarden);
   makeCanvas(scene, TEX.coin, 24, 24, drawCoin);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);

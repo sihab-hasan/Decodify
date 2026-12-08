@@ -5,6 +5,7 @@ import { TEX } from '@/core/textures';
 import { getLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { TouchControls } from '@/ui/TouchControls';
+import { ArchiveWarden } from '@/entities/enemies/ArchiveWarden';
 
 /**
  * Heads-up display, running as a parallel scene above the game.
@@ -17,6 +18,10 @@ export class HudScene extends Phaser.Scene {
   private scoreText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
   private dashText!: Phaser.GameObjects.Text;
+  private fragmentsText!: Phaser.GameObjects.Text;
+  private bossPanel!: Phaser.GameObjects.Rectangle;
+  private bossFill!: Phaser.GameObjects.Rectangle;
+  private bossLabel!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
@@ -28,13 +33,32 @@ export class HudScene extends Phaser.Scene {
 
   override update(time: number): void {
     const gameScene = this.scene.manager.getScene(SCENES.GAME) as
-      | (Phaser.Scene & { player?: { dashReady: (now: number) => boolean } })
+      | (Phaser.Scene & {
+          player?: { dashReady: (now: number) => boolean };
+          groups?: { enemies: Phaser.Physics.Arcade.Group };
+        })
       | null;
     const player = gameScene?.player;
     if (!player) return;
     const ready = player.dashReady(time);
     this.dashText.setText(ready ? 'DASH READY' : 'DASH');
     this.dashText.setColor(ready ? '#7ef2d0' : '#7d8ea6');
+
+    let boss: ArchiveWarden | undefined;
+    for (const child of gameScene?.groups?.enemies.getChildren() ?? []) {
+      if (child instanceof ArchiveWarden && child.active && child.alive) {
+        boss = child;
+        break;
+      }
+    }
+    const visible = Boolean(boss);
+    this.bossPanel.setVisible(visible);
+    this.bossFill.setVisible(visible);
+    this.bossLabel.setVisible(visible);
+    if (boss) {
+      this.bossFill.setDisplaySize(252 * Math.max(0, boss.remainingHealth) / 3, 8);
+      this.bossLabel.setText(`ARCHIVE WARDEN  ·  ${boss.remainingHealth}/3`);
+    }
   }
 
   create(data: { levelId?: string }): void {
@@ -69,6 +93,11 @@ export class HudScene extends Phaser.Scene {
       .setDepth(DEPTH.hud)
       .setShadow(0, 2, '#00000088', 3);
 
+    this.fragmentsText = this.add
+      .text(252, 27, '', { fontFamily: GAME.MONO, fontSize: '13px', color: '#7ef2d0' })
+      .setOrigin(0, 0.5)
+      .setDepth(DEPTH.hud);
+
     this.livesText = this.add
       .text(GAME.WIDTH - 62, 27, '', { fontFamily: GAME.FONT, fontSize: '20px', color: '#ff8ba5' })
       .setOrigin(1, 0.5)
@@ -94,6 +123,20 @@ export class HudScene extends Phaser.Scene {
       .setInteractive({ useHandCursor: true })
       .on('pointerdown', () => this.pauseGame());
 
+    this.bossPanel = this.add.rectangle(GAME.WIDTH / 2, 76, 260, 14, 0x0b1220, 0.92)
+      .setStrokeStyle(1, 0xff5964, 0.75)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.hud)
+      .setVisible(false);
+    this.bossFill = this.add.rectangle(GAME.WIDTH / 2 - 126, 76, 252, 8, 0xff5964, 1)
+      .setOrigin(0, 0.5)
+      .setScrollFactor(0)
+      .setDepth(DEPTH.hud + 1)
+      .setVisible(false);
+    this.bossLabel = this.add.text(GAME.WIDTH / 2, 60, 'ARCHIVE WARDEN', {
+      fontFamily: GAME.MONO, fontSize: '10px', color: '#ffd5d8',
+    }).setOrigin(0.5).setScrollFactor(0).setDepth(DEPTH.hud + 1).setVisible(false);
+
     this.toast = this.add
       .text(GAME.WIDTH / 2, GAME.HEIGHT - 74, '', {
         fontFamily: GAME.FONT,
@@ -114,6 +157,7 @@ export class HudScene extends Phaser.Scene {
       bus.on('coins:changed', () => this.refreshStats()),
       bus.on('score:changed', () => this.refreshStats()),
       bus.on('lives:changed', () => this.refreshStats()),
+      bus.on('fragments:changed', () => this.refreshStats()),
       bus.on('toast', ({ text }) => this.showToast(text)),
     );
 
@@ -136,6 +180,7 @@ export class HudScene extends Phaser.Scene {
   private refreshStats(): void {
     this.coinsText.setText(`${gameState.coins}`);
     this.scoreText.setText(`SCORE ${gameState.score}`);
+    this.fragmentsText.setText(`SHARDS ${gameState.levelFragments}`);
     const filled = '♥'.repeat(gameState.lives);
     const empty = '♡'.repeat(Math.max(0, 3 - gameState.lives));
     this.livesText.setText(filled + empty);

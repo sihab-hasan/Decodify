@@ -26,6 +26,34 @@ multiple weapons or additional worlds until the complete submission is stable.
 
 ---
 
+
+## Implementation pass status — 2026-12-08
+
+The current working tree now includes the following implementation work while preserving the Phaser 3.90 / TypeScript / Vite architecture:
+
+- All eight authored levels are retained and registered across Seed Archive, Voltage Vault and Broken Core.
+- World-specific palettes and tile tints are defined for meadow, voltage and core sectors.
+- Three memory fragments are placed in every level; collection, score, result rank and best-shard records are wired into the run flow.
+- Collected pickups persist through checkpoint scene restarts, while a manual level restart clears level-local pickups and score. Activated Memory Anchors are visually restored after respawn.
+- KIP has dedicated dash, landing and death frames plus a respawn fade; a reusable dash-trail emitter, stomp/coin/checkpoint effects and reduced-effects preference are included.
+- Needlewing telegraphing, Shield Mite stagger feedback and the Archive Warden charge/vulnerable presentation are included. The Warden has a HUD health bar.
+- Title credits, persistent mute, grouped level select, completion/shard status, settings, control guide and reduced-effects toggle are included.
+- Procedural title/world/victory/game-over music and gameplay cues are synthesized at runtime; no external audio file is required.
+- Archive NPC dialogue receives level/theme/hazard/progress/fragment context, runs asynchronously, retries at most once, validates three short lines and keeps authored fallback dialogue.
+- Private AI credentials are read by the local Vite proxy or Vercel serverless proxy; no `VITE_` API-key variable is used.
+- README, asset/level/AI documentation, Vercel deployment configuration and additional unit/E2E coverage have been updated.
+
+### Verification status
+
+- [x] Python structural audit: all eight level JSON files have rectangular maps, valid object bounds, one goal and three fragments each; no fragment is embedded in a blocking tile.
+- [x] TypeScript syntax transpilation: 62 TypeScript files produced zero syntax diagnostics.
+- [ ] `npm ci`, `npm run check`, production build and Playwright tests have **not** completed in this environment. `npm ci` timed out because npm registry DNS requests returned `EAI_AGAIN`; dependencies were therefore unavailable.
+- [ ] Manual browser playtesting, mobile device checks, AI-on demonstration and the 2–5 minute gameplay recording remain release tasks.
+
+Do not treat the unchecked quality gates below as passed until they are run on a machine with dependencies installed and the game is manually played.
+
+---
+
 ## 1. Repository baseline
 
 The repository is a Phaser 3.90, TypeScript and Vite platformer with a JSON
@@ -71,18 +99,21 @@ The following work is already implemented and verified:
 - [x] Settings scene with persisted audio volumes and mute
 - [x] Optional AudioManager with missing-file fallback
 - [x] Runtime context-aware Archive NPC dialogue with authored fallback
+- [x] Player landing squash state
+- [x] Goal and Memory Anchor activation presentation
+- [x] Result scene fade presentation
 
 Never revert these working foundation changes.
 
 ### Still unresolved
 
 - [ ] Verify the gameplay impact of dash values by real play
-- [ ] Add landing, dash and death game feel
-- [ ] Replace remaining starter/workshop wording outside the title
+- [x] Add landing, dash and death game feel
+- [x] Replace remaining starter/workshop wording outside the title
 - [x] Create the final Broken Core levels
 - [ ] Complete enemy behavioral visual polish
-- [ ] Add title, menu and settings presentation
-- [ ] Add audio and persistent settings
+- [x] Add title, menu and settings presentation
+- [x] Add audio and persistent settings
 - [ ] Add a validated runtime AI feature
 - [ ] Expand E2E coverage to real mechanic traversal
 - [ ] Produce the README, credits and demo

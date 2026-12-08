@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { GAME } from '@/config/game';
+import { audio } from '@/systems/AudioManager';
 
 export interface ButtonOptions {
   width?: number;
@@ -44,11 +45,16 @@ export class Button extends Phaser.GameObjects.Container {
     this.on('pointerover', () => this.bg.setFillStyle(this.hover));
     this.on('pointerout', () => this.bg.setFillStyle(this.normal));
     this.on('pointerdown', () => {
+      audio.playCue(scene, 'ui');
       this.bg.setFillStyle(this.normal);
       options.onClick();
     });
 
     scene.add.existing(this);
+  }
+
+  setLabel(label: string): void {
+    this.labelText.setText(label);
   }
 
   setSelected(selected: boolean): void {

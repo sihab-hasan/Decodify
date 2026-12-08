@@ -5,6 +5,7 @@ import { getLevel, nextLevel } from '@/levels/worlds';
 import { gameState } from '@/systems/GameState';
 import { save } from '@/systems/SaveManager';
 import { Button } from '@/ui/Button';
+import { audio } from '@/systems/AudioManager';
 import type { RunResult } from '@/types';
 
 /** End-of-level / game-over screen. */
@@ -17,10 +18,15 @@ export class ResultScene extends Phaser.Scene {
 
   create(data: RunResult): void {
     this.result = data;
+    audio.startMusic(this, data.outcome === 'complete' ? 'victory' : 'core');
     const complete = data.outcome === 'complete';
     const level = getLevel(data.levelId);
     const next = nextLevel(data.levelId);
     const best = save.bestFor(data.levelId);
+    const fragmentRatio = data.fragmentTotal > 0 ? data.fragments / data.fragmentTotal : 1;
+    const rank = fragmentRatio >= 1 ? 'S' : fragmentRatio >= 0.66 ? 'A' : fragmentRatio >= 0.33 ? 'B' : 'C';
+
+    this.cameras.main.fadeIn(220, complete ? 14 : 38, complete ? 28 : 20, complete ? 24 : 26);
 
     this.add
       .rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, complete ? 0x10251c : 0x26141a, 0.92)
@@ -53,8 +59,10 @@ export class ResultScene extends Phaser.Scene {
           `Coins collected   ${data.coins}`,
           `Score             ${data.score}`,
           `Lives remaining   ${data.lives}`,
+          `Memory shards     ${data.fragments}/${data.fragmentTotal}`,
+          `Archive rank      ${rank}`,
         ]
-      : [`Coins collected   ${data.coins}`, `Score             ${data.score}`];
+      : [`Coins collected   ${data.coins}`, `Score             ${data.score}`, `Memory shards     ${data.fragments}/${data.fragmentTotal}`];
 
     this.add
       .text(GAME.WIDTH / 2, 236, lines.join('\n'), {
@@ -72,7 +80,7 @@ export class ResultScene extends Phaser.Scene {
         .text(
           GAME.WIDTH / 2,
           316,
-          `best on this level   ${best.coins} coins  ·  ${best.score} pts`,
+          `best on this level   ${best.coins} coins  ·  ${best.score} pts  ·  ${best.fragments ?? 0}/3 shards`,
           {
             fontFamily: GAME.MONO,
             fontSize: '13px',

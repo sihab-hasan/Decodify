@@ -43,6 +43,7 @@ export class ArchiveWarden extends Enemy {
     this.state = 'staggered';
     this.stateUntil = time + STAGGER_DURATION;
     this.setTint(0xffd166);
+    this.setScale(0.92);
     this.body.setVelocity(0, 0);
     return this.health;
   }
@@ -53,6 +54,7 @@ export class ArchiveWarden extends Enemy {
         this.state = 'guarded';
         this.nextChargeAt = time + CHARGE_INTERVAL;
         this.clearTint();
+        this.setScale(1);
       } else {
         this.setVelocityX(0);
       }
@@ -65,6 +67,7 @@ export class ArchiveWarden extends Enemy {
         this.stateUntil = time + VULNERABLE_DURATION;
         this.setVelocityX(0);
         this.setTint(0x7ef2d0);
+        this.setScale(1.08);
       } else {
         this.setVelocityX(this.dir * this.speed * 4);
       }
@@ -76,6 +79,7 @@ export class ArchiveWarden extends Enemy {
         this.state = 'guarded';
         this.nextChargeAt = time + CHARGE_INTERVAL;
         this.clearTint();
+        this.setScale(1);
       }
       this.setVelocityX(0);
       return;
@@ -87,6 +91,7 @@ export class ArchiveWarden extends Enemy {
       this.state = 'charging';
       this.stateUntil = time + CHARGE_DURATION;
       this.setTint(0xffb84d);
+      this.setScale(1.12);
       return;
     }
 

@@ -7,7 +7,7 @@ import { DEPTH } from '@/config/game';
  * Subclasses implement `tick(time, delta)` and get physics, death handling and
  * a squashed "defeated" animation for free.
  *
- * Adding a new enemy is three small steps — see docs/CHALLENGES.md, challenge 2.
+ * New enemy variants should extend this class and register through src/content/index.ts.
  */
 export abstract class Enemy extends Phaser.Physics.Arcade.Sprite {
   declare body: Phaser.Physics.Arcade.Body;

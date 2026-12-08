@@ -3,8 +3,16 @@
   "world": 1,
   "name": "Frayed Roots",
   "theme": "dusk",
-  "playerStart": { "x": 2, "y": 13 },
-  "legend": { "#": "solid", "=": "oneway", "^": "spike", "S": "spring" },
+  "playerStart": {
+    "x": 2,
+    "y": 13
+  },
+  "legend": {
+    "#": "solid",
+    "=": "oneway",
+    "^": "spike",
+    "S": "spring"
+  },
   "hint": "Spring for height, then dash before the Fray.",
   "map": [
     "................................................",
@@ -26,23 +34,126 @@
     "######..............#######.............########"
   ],
   "objects": [
-    { "type": "npc.keeper", "x": 5, "y": 13, "name": "Mira", "lines": ["The roots remember every route.", "Spring, dash, then restore the beacons.", "Do not follow the Fray pattern."] },
-    { "type": "coin", "x": 7, "y": 13 },
-    { "type": "coin", "x": 8, "y": 13 },
-    { "type": "coin", "x": 10, "y": 11 },
-    { "type": "coin", "x": 11, "y": 11 },
-    { "type": "coin", "x": 12, "y": 11 },
-    { "type": "coin", "x": 16, "y": 8 },
-    { "type": "coin", "x": 17, "y": 8 },
-    { "type": "coin", "x": 18, "y": 8 },
-    { "type": "coin", "x": 24, "y": 10 },
-    { "type": "coin", "x": 25, "y": 10 },
-    { "type": "enemy.rattlebit", "x": 21, "y": 13 },
-    { "type": "enemy.rattlebit", "x": 38, "y": 13 },
-    { "type": "enemy.needlewing", "x": 30, "y": 8, "range": 48, "speed": 1.6, "phase": 0 },
-    { "type": "hazard.fraybulb", "x": 34, "y": 13, "inactiveMs": 800, "warningMs": 500, "activeMs": 900, "phaseMs": 400 },
-    { "type": "platform.moving", "x": 28, "y": 12, "dx": 5, "dy": -2, "speed": 90 },
-    { "type": "checkpoint.memory", "x": 26, "y": 13 },
-    { "type": "goal", "x": 45, "y": 13 }
+    {
+      "type": "npc.keeper",
+      "x": 5,
+      "y": 13,
+      "name": "Mira",
+      "lines": [
+        "The roots remember every route.",
+        "Spring, dash, then restore the beacons.",
+        "Do not follow the Fray pattern."
+      ]
+    },
+    {
+      "type": "coin",
+      "x": 7,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 8,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 12,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 16,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 17,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 18,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 24,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 25,
+      "y": 10
+    },
+    {
+      "type": "enemy.rattlebit",
+      "x": 21,
+      "y": 13
+    },
+    {
+      "type": "enemy.rattlebit",
+      "x": 38,
+      "y": 13
+    },
+    {
+      "type": "enemy.needlewing",
+      "x": 30,
+      "y": 8,
+      "range": 48,
+      "speed": 1.6,
+      "phase": 0
+    },
+    {
+      "type": "hazard.fraybulb",
+      "x": 34,
+      "y": 13,
+      "inactiveMs": 800,
+      "warningMs": 500,
+      "activeMs": 900,
+      "phaseMs": 400
+    },
+    {
+      "type": "platform.moving",
+      "x": 28,
+      "y": 12,
+      "dx": 5,
+      "dy": -2,
+      "speed": 90
+    },
+    {
+      "type": "checkpoint.memory",
+      "x": 26,
+      "y": 13
+    },
+    {
+      "type": "goal",
+      "x": 45,
+      "y": 13
+    },
+    {
+      "type": "memory.fragment",
+      "x": 4,
+      "y": 12
+    },
+    {
+      "type": "memory.fragment",
+      "x": 24,
+      "y": 11
+    },
+    {
+      "type": "memory.fragment",
+      "x": 44,
+      "y": 12
+    }
   ]
 }

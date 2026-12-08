@@ -42,9 +42,7 @@ TUNING PANEL   ~ to close
 Changes are saved to `localStorage` under `decodify.tuning.v1`, so they
 survive a reload. `0` clears the overrides and restores the defaults in code.
 
-> The panel is a development tool. It is available in production builds too —
-> harmless, and useful for a workshop demo. Remove the key binding in
-> `GameScene.bindKeys()` if you do not want players finding it.
+> The panel is a designer tool and remains available in production builds. Remove the key binding in `GameScene.bindKeys()` if the release build should hide it.
 
 ### The workflow that actually works
 

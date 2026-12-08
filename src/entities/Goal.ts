@@ -26,5 +26,14 @@ export class Goal extends Phaser.Physics.Arcade.Image {
       repeat: -1,
       ease: 'Sine.easeInOut',
     });
+
+    scene.tweens.add({
+      targets: this,
+      y: this.y - 3,
+      duration: 900,
+      yoyo: true,
+      repeat: -1,
+      ease: 'Sine.easeInOut',
+    });
   }
 }

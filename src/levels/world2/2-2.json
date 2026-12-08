@@ -2,9 +2,17 @@
   "id": "2-2",
   "world": 2,
   "name": "Split Circuit",
-  "theme": "cave",
-  "playerStart": { "x": 2, "y": 13 },
-  "legend": { "#": "solid", "=": "oneway", "^": "spike", "S": "spring" },
+  "theme": "voltage",
+  "playerStart": {
+    "x": 2,
+    "y": 13
+  },
+  "legend": {
+    "#": "solid",
+    "=": "oneway",
+    "^": "spike",
+    "S": "spring"
+  },
   "hint": "Split the circuit: dash for height, ride the signal plates, then cross the final shield line.",
   "map": [
     "........................................................",
@@ -26,24 +34,134 @@
     "########################################################"
   ],
   "objects": [
-    { "type": "npc.keeper", "x": 5, "y": 13, "name": "Circuit Warden", "lines": ["The vault splits every signal.", "Ride the upper route.", "Break the shield line with a rear dash."] },
-    { "type": "coin", "x": 7, "y": 13 },
-    { "type": "coin", "x": 8, "y": 13 },
-    { "type": "coin", "x": 10, "y": 11 },
-    { "type": "coin", "x": 11, "y": 11 },
-    { "type": "coin", "x": 17, "y": 8 },
-    { "type": "coin", "x": 18, "y": 8 },
-    { "type": "coin", "x": 19, "y": 8 },
-    { "type": "coin", "x": 24, "y": 10 },
-    { "type": "coin", "x": 25, "y": 10 },
-    { "type": "coin", "x": 26, "y": 10 },
-    { "type": "enemy.needlewing", "x": 22, "y": 8, "range": 54, "speed": 1.8, "phase": 0 },
-    { "type": "enemy.shieldmite", "x": 31, "y": 13 },
-    { "type": "enemy.shieldmite", "x": 43, "y": 13 },
-    { "type": "platform.moving", "x": 18, "y": 12, "dx": 7, "dy": -3, "speed": 100 },
-    { "type": "platform.moving", "x": 38, "y": 11, "dx": 5, "dy": 0, "speed": 95 },
-    { "type": "hazard.fraybulb", "x": 36, "y": 13, "inactiveMs": 700, "warningMs": 500, "activeMs": 900, "phaseMs": 350 },
-    { "type": "checkpoint.memory", "x": 27, "y": 13 },
-    { "type": "goal", "x": 53, "y": 13 }
+    {
+      "type": "npc.keeper",
+      "x": 5,
+      "y": 13,
+      "name": "Circuit Warden",
+      "lines": [
+        "The vault splits every signal.",
+        "Ride the upper route.",
+        "Break the shield line with a rear dash."
+      ]
+    },
+    {
+      "type": "coin",
+      "x": 7,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 8,
+      "y": 13
+    },
+    {
+      "type": "coin",
+      "x": 10,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 11,
+      "y": 11
+    },
+    {
+      "type": "coin",
+      "x": 17,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 18,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 19,
+      "y": 8
+    },
+    {
+      "type": "coin",
+      "x": 24,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 25,
+      "y": 10
+    },
+    {
+      "type": "coin",
+      "x": 26,
+      "y": 10
+    },
+    {
+      "type": "enemy.needlewing",
+      "x": 22,
+      "y": 8,
+      "range": 54,
+      "speed": 1.8,
+      "phase": 0
+    },
+    {
+      "type": "enemy.shieldmite",
+      "x": 31,
+      "y": 13
+    },
+    {
+      "type": "enemy.shieldmite",
+      "x": 43,
+      "y": 13
+    },
+    {
+      "type": "platform.moving",
+      "x": 18,
+      "y": 12,
+      "dx": 7,
+      "dy": -3,
+      "speed": 100
+    },
+    {
+      "type": "platform.moving",
+      "x": 38,
+      "y": 11,
+      "dx": 5,
+      "dy": 0,
+      "speed": 95
+    },
+    {
+      "type": "hazard.fraybulb",
+      "x": 36,
+      "y": 13,
+      "inactiveMs": 700,
+      "warningMs": 500,
+      "activeMs": 900,
+      "phaseMs": 350
+    },
+    {
+      "type": "checkpoint.memory",
+      "x": 27,
+      "y": 13
+    },
+    {
+      "type": "goal",
+      "x": 53,
+      "y": 13
+    },
+    {
+      "type": "memory.fragment",
+      "x": 5,
+      "y": 10
+    },
+    {
+      "type": "memory.fragment",
+      "x": 25,
+      "y": 9
+    },
+    {
+      "type": "memory.fragment",
+      "x": 50,
+      "y": 11
+    }
   ]
 }

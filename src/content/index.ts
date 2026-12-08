@@ -8,17 +8,18 @@ import { Needlewing } from '@/entities/enemies/Needlewing';
 import { FrayBulb } from '@/entities/FrayBulb';
 import { ShieldMite } from '@/entities/enemies/ShieldMite';
 import { MemoryAnchor } from '@/entities/MemoryAnchor';
+import { MemoryFragment } from '@/entities/MemoryFragment';
 import { ArchiveWarden } from '@/entities/enemies/ArchiveWarden';
 
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
- * │  YOUR GAME LIVES HERE                                            │
+ * │  WORLD CONTENT REGISTRY                                          │
  * └──────────────────────────────────────────────────────────────────┘
  *
  * Every object in a level JSON is created by a factory registered below.
  * `"type": "coin"` in JSON -> the coin factory -> `new Coin(...)`.
  *
- * The built-ins are registered first. Add your own in the PARTICIPANT ZONE.
+ * Built-in world entities are registered here and created from level JSON.
  *
  * The factory receives pixel coordinates (the level loader has already
  * converted the tile position for you).
@@ -26,7 +27,9 @@ import { ArchiveWarden } from '@/entities/enemies/ArchiveWarden';
 
 /* ------------------------------------------------------------ built-ins */
 
-registerEntity('coin', (scene, spec) => new Coin(scene, spec.x, spec.y));
+registerEntity('coin', (scene, spec) =>
+  new Coin(scene, spec.x, spec.y, String(spec.pickupId ?? `coin:${spec.x}:${spec.y}`)),
+);
 
 registerEntity('enemy.walker', (scene, spec) => new Walker(scene, spec.x, spec.y));
 
@@ -61,6 +64,10 @@ registerEntity('checkpoint.memory', (scene, spec) =>
   new MemoryAnchor(scene, spec.x, spec.y),
 );
 
+registerEntity('memory.fragment', (scene, spec) =>
+  new MemoryFragment(scene, spec.x, spec.y, String(spec.pickupId ?? `memory.fragment:${spec.x}:${spec.y}`)),
+);
+
 registerEntity('goal', (scene, spec) => new Goal(scene, spec.x, spec.y));
 
 registerEntity('platform.moving', (scene, spec) => {
@@ -81,17 +88,9 @@ registerEntity('npc.keeper', (scene, spec) => {
   });
 });
 
-/* ------------------------------------------------- PARTICIPANT ZONE ___ */
+/* ------------------------------------------------------- extension seam */
 
-// TODO(workshop): register your NPC here (challenge 1).
-// TODO(workshop): register your enemy here (challenge 2).
-// TODO(workshop): register your collectible here (challenge 6).
-//
-// One line each. The walkthroughs are in docs/CHALLENGES.md.
-//
-// Pattern:
-//   import { MyThing } from '@/entities/MyThing';
-//   registerEntity('my.thing', (scene, spec) => new MyThing(scene, spec.x, spec.y));
+// Register new data-driven entities here. Keep level-specific behavior out of GameScene.
 
 /**
  * A second NPC type. Copy this pattern for your own characters.

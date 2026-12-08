@@ -13,9 +13,11 @@ export class Coin extends Phaser.Physics.Arcade.Image {
   declare body: Phaser.Physics.Arcade.Body;
 
   collected = false;
+  readonly pickupId: string;
 
-  constructor(scene: GameScene, x: number, y: number) {
+  constructor(scene: GameScene, x: number, y: number, pickupId = `coin:${Math.round(x)}:${Math.round(y)}`) {
     super(scene, x, y, TEX.coin);
+    this.pickupId = pickupId;
     scene.add.existing(this);
     scene.physics.add.existing(this);
 

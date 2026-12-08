@@ -2,6 +2,8 @@ import Phaser from 'phaser';
 import { DEPTH } from '@/config/game';
 import { TUNING } from '@/config/physics';
 import { input } from '@/systems/InputManager';
+import { audio } from '@/systems/AudioManager';
+import { isReducedEffects } from '@/systems/Preferences';
 import { approach } from '@/utils/math';
 import type { PlayerSpec } from '@/content/player';
 
@@ -11,6 +13,10 @@ export const PLAYER_ANIM = {
   jump: 'player-jump',
   fall: 'player-fall',
   hurt: 'player-hurt',
+  dash: 'player-dash',
+  land: 'player-land',
+  death: 'player-death',
+  respawn: 'player-respawn',
 } as const;
 
 /**
@@ -41,6 +47,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   private dashUntil = 0;
   private dashCooldownUntil = 0;
   private dashAirAvailable = true;
+  private wasOnGround = false;
+  private landingLocked = false;
+  private landingUntil = 0;
 
   constructor(scene: Phaser.Scene, x: number, y: number, spec: PlayerSpec) {
     super(scene, x, y, spec.texture, spec.anims.idle[0] ?? 0);
@@ -80,6 +89,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     const onGround = this.body.blocked.down;
     if (onGround) this.dashAirAvailable = true;
 
+    if (onGround && !this.wasOnGround) this.land();
+    this.wasOnGround = onGround;
+
     // Terminal velocity is enforced here so the tuning panel can change it.
     this.body.setMaxVelocity(TUNING.maxRun * 2.2, TUNING.maxFall);
 
@@ -102,6 +114,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         this.dashCooldownUntil = time + TUNING.dashCooldownMs;
         if (!onGround) this.dashAirAvailable = false;
         this.body.setVelocityY(0);
+        audio.playCue(this.scene, 'dash');
       }
     }
 
@@ -120,6 +133,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.buffer > 0) {
       if (this.coyote > 0) {
         this.body.setVelocityY(-TUNING.jumpVelocity);
+        audio.playCue(this.scene, 'jump');
         this.buffer = 0;
         this.coyote = 0;
         this.jumpCutDone = false;
@@ -138,7 +152,9 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     // --- animation -------------------------------------------------------
     const vx = Math.abs(this.body.velocity.x);
     if (this.isDashing) {
-      this.play(PLAYER_ANIM.jump, true);
+      this.play(PLAYER_ANIM.dash, true);
+    } else if (time < this.landingUntil && onGround) {
+      this.play(PLAYER_ANIM.land, true);
     } else if (!onGround) {
       this.play(this.body.velocity.y < 0 ? PLAYER_ANIM.jump : PLAYER_ANIM.fall, true);
     } else if (vx > 18) {
@@ -157,12 +173,36 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.jumpCutDone = true;
   }
 
+  private land(): void {
+    if (this.landingLocked) return;
+    this.landingLocked = true;
+    this.landingUntil = this.scene.time.now + 140;
+    audio.playCue(this.scene, 'land');
+
+    if (isReducedEffects()) {
+      this.landingLocked = false;
+      return;
+    }
+    this.scene.tweens.add({
+      targets: this,
+      scaleX: 1.12,
+      scaleY: 0.88,
+      duration: 70,
+      yoyo: true,
+      ease: 'Sine.easeOut',
+      onComplete: () => {
+        this.setScale(1);
+        this.landingLocked = false;
+      },
+    });
+  }
+
   /**
    * Extension hook for extra air jumps.
    *
    * The default does nothing. Override it in a `Player` subclass, apply your
    * own upward velocity, and return `true` when you have handled the press.
-   * See docs/CHALLENGES.md, challenge 8.
+   * Add optional air abilities in a Player subclass and keep them data-driven.
    */
   protected tryAirJump(): boolean {
     return false;
@@ -180,6 +220,7 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (this.dead || this.isInvulnerable(time)) return false;
 
     this.invulnUntil = time + TUNING.invulnMs;
+    audio.playCue(this.scene, 'damage');
     const away = this.x < fromX ? -1 : 1;
     this.body.setVelocity(away * TUNING.knockbackX, -TUNING.knockbackY);
     this.play(PLAYER_ANIM.hurt, true);
@@ -193,10 +234,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
   kill(): void {
     if (this.dead) return;
     this.dead = true;
+    audio.playCue(this.scene, 'damage');
     this.body.checkCollision.none = true;
     this.body.setVelocity(0, -260);
     this.body.setAllowGravity(true);
-    this.play(PLAYER_ANIM.hurt, true);
+    this.play(PLAYER_ANIM.death, true);
     this.setTint(0xff6b6b);
     this.scene.tweens.add({
       targets: this,

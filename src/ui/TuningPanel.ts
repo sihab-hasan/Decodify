@@ -12,7 +12,7 @@ import { bus } from '@/core/EventBus';
 /**
  * Live physics tuning panel. Toggle with `~`.
  *
- * This is the single most useful tool in the starter: you can dial in the jump
+ * This development tool lets designers tune jump and movement values
  * while playing, then copy the final numbers into src/config/physics.ts.
  *
  *   [ / ]  choose a value

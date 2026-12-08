@@ -1,9 +1,9 @@
 {
-  "name": "decodify-starter",
+  "name": "decodify",
   "private": true,
-  "version": "0.1.0",
+  "version": "1.0.0",
   "type": "module",
-  "description": "Decodify: a playable, hackable 2D platformer starter kit for the Decode December Online Preliminary Hackathon.",
+  "description": "Decodify: restore the Living Archive in a polished 2D platform adventure.",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

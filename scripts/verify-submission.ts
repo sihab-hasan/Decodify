@@ -83,12 +83,15 @@ if (fs.existsSync(path.join(ROOT, '.env.local'))) {
   console.warn('[WARN] .env.local exists locally. Do not commit it.');
 }
 
-const secretHits = scanForSecrets(path.join(ROOT, 'src'));
+const secretHits = [
+  ...scanForSecrets(path.join(ROOT, 'src')),
+  ...scanForSecrets(path.join(ROOT, 'api')),
+];
 if (secretHits.length > 0) {
   console.error(`[FAIL] Possible API key found in: ${secretHits.join(', ')}`);
   process.exit(1);
 }
-console.log('[PASS] No hardcoded API keys detected in src/.');
+console.log('[PASS] No hardcoded API keys detected in src/ or api/.');
 
 for (const script of ['validate', 'typecheck', 'test', 'build']) {
   runScript(script);

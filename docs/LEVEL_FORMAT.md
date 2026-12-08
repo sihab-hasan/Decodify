@@ -21,7 +21,7 @@ Start by copying `src/levels/world1/_template.json`.
   "id": "1-3",
   "world": 1,
   "name": "My Level",
-  "theme": "dusk",
+  "theme": "meadow",
   "playerStart": { "x": 2, "y": 10 },
   "legend": {
     "#": "solid",
@@ -65,7 +65,7 @@ Objects are placed in tile units and may sit on empty tiles.
 | `id`          | string                         | yes      | Unique. Shown on level-select cards and saved as the key.  |
 | `world`       | number                         | yes      | Groups levels in level select.                             |
 | `name`        | string                         | yes      | Display name.                                              |
-| `theme`       | `"meadow" \| "cave" \| "dusk"` | no       | Defaults to `"meadow"`. Unknown themes fall back silently. |
+| `theme`       | `"meadow" \| "voltage" \| "core"` | no       | Defaults to `"meadow"`. Unknown themes fall back silently. |
 | `tileSize`    | number                         | no       | Defaults to `32`. Change only if you know why.             |
 | `playerStart` | `{ x, y }`                     | yes      | Tile coordinates. Must not be inside a solid tile.         |
 | `legend`      | `{ "<char>": "<kind>" }`       | yes      | Maps map characters to tile kinds.                         |
@@ -134,6 +134,13 @@ passed through untouched — that is how each type gets its own options.
 | Type              | Extra fields        | Behaviour                                            |
 | ----------------- | ------------------- | ---------------------------------------------------- |
 | `coin`            | —                   | Collectible worth 10 points. Bobs.                   |
+| `memory.fragment` | —                   | Optional archive shard worth 250 points; contributes to rank. |
+| `checkpoint.memory` | —                 | Activates a safe respawn anchor for this level run. |
+| `enemy.rattlebit` | —                   | Ground patrol; turns at walls and ledges.            |
+| `enemy.needlewing` | `range`, `speed`, `phase` | Telegraphs, then follows a vertical flight route. |
+| `enemy.shieldmite` | —                  | Blocks front contact; stagger it from behind.        |
+| `enemy.archivewarden` | —               | Final multi-hit boss with charge and exposed phases.  |
+| `hazard.fraybulb` | `inactiveMs`, `warningMs`, `activeMs`, `phaseMs` | Timed warning and active hazard. |
 | `goal`            | —                   | Level exit. **Every level needs exactly one.**       |
 | `enemy.walker`    | —                   | Patrols, turns at walls and ledges. Stomp to defeat. |
 | `npc.keeper`      | `name`, `lines[]`   | Friendly NPC. Bumps into them to read dialogue.      |
@@ -203,7 +210,7 @@ The same validator runs in the unit tests, so `npm test` protects it too.
 
 ## Adding a level
 
-1. Copy `src/levels/world1/_template.json` to `src/levels/world1/1-3.json`.
+1. Copy `src/levels/world1/_template.json` to a new JSON file in the appropriate world folder.
 2. Edit `id`, `name`, map, legend, and objects.
 3. Open `src/levels/worlds.ts` and add two lines:
 

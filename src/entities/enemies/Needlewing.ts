@@ -15,6 +15,8 @@ export class Needlewing extends Enemy {
   private readonly verticalRate: number;
   private readonly phase: number;
   private elapsed = 0;
+  private telegraphUntil = 0;
+  private nextTelegraphAt = 1500;
 
   constructor(
     scene: GameScene,
@@ -35,7 +37,24 @@ export class Needlewing extends Enemy {
     scene.groups.enemies.add(this);
   }
 
-  protected override tick(_time: number, delta: number): void {
+  protected override tick(time: number, delta: number): void {
+    if (this.telegraphUntil > 0 && time < this.telegraphUntil) {
+      this.body.setVelocity(0, 0);
+      return;
+    }
+    if (this.telegraphUntil > 0) {
+      this.telegraphUntil = 0;
+      this.clearTint();
+      this.setScale(1);
+    }
+    if (time >= this.nextTelegraphAt) {
+      this.telegraphUntil = time + 280;
+      this.nextTelegraphAt = time + 2200;
+      this.setTint(0xffd166);
+      this.setScale(1.16);
+      this.body.setVelocity(0, 0);
+      return;
+    }
     this.elapsed += delta / 1000;
     const angle = this.elapsed * this.verticalRate + this.phase;
     const nextY = this.homeY + Math.sin(angle) * this.range;

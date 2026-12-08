@@ -160,6 +160,7 @@ test('Memory Anchor activates and becomes the death respawn', async ({ page }) =
     return {
       active: scene.respawn != null,
       respawnX: scene.respawn?.x ?? null,
+      anchorRestored: scene.groups.anchors.getChildren().some((anchor: any) => anchor.activated),
     };
   });
 
@@ -189,10 +190,12 @@ test('Memory Anchor activates and becomes the death respawn', async ({ page }) =
     return {
       x: scene.player.x,
       respawnX: scene.respawn?.x ?? null,
+      anchorRestored: scene.groups.anchors.getChildren().some((anchor: any) => anchor.activated),
     };
   });
 
   expect(Math.abs(respawned.x - (respawned.respawnX ?? 0))).toBeLessThan(80);
+  expect(respawned.anchorRestored).toBe(true);
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
@@ -243,4 +246,180 @@ test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page
 
   expect(await activeScenes(page)).toContain('Hud');
   expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('memory fragments are collectible and update the HUD shard count', async ({ page }) => {
+  await bootToLevel(page);
+  await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    const fragment = scene.groups.fragments.getChildren()[0];
+    scene.handleMemoryFragment(fragment);
+  });
+  await page.waitForTimeout(350);
+  const shards = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    return game.scene.getScene('Hud').fragmentsText.text;
+  });
+  expect(shards).toBe('SHARDS 1');
+});
+
+test('all three worlds and eight level cards fit the level-select viewport', async ({ page }) => {
+  await bootToTitle(page);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(350);
+
+  const layout = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('LevelSelect');
+    return {
+      cards: scene.cards.length,
+      y: scene.cards.map((card: any) => card.container.y),
+      worldNames: scene.children.list
+        .filter((item: any) => item.type === 'Text' && /SEED ARCHIVE|VOLTAGE VAULT|BROKEN CORE/.test(item.text))
+        .map((item: any) => item.text),
+    };
+  });
+
+  expect(layout.cards).toBe(8);
+  expect(Math.max(...layout.y) + 47).toBeLessThan(540);
+  expect(layout.worldNames).toEqual(expect.arrayContaining(['SEED ARCHIVE', 'VOLTAGE VAULT', 'BROKEN CORE']));
+});
+
+test('pause and resume preserve the active level', async ({ page }) => {
+  const errors = collectErrors(page);
+  await bootToLevel(page);
+
+  await page.keyboard.press('P');
+  await page.waitForTimeout(250);
+  expect(await activeScenes(page)).toContain('Pause');
+
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(250);
+  expect(await activeScenes(page)).toContain('Game');
+  expect(await activeScenes(page)).not.toContain('Pause');
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('final route spawns the Archive Warden and its HUD health bar', async ({ page }) => {
+  const errors = collectErrors(page);
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'decodify.save.v1',
+      JSON.stringify({ version: 1, unlocked: ['1-1', '1-2', '1-3', '1-4', '2-1', '2-2', '3-1', '3-2'], best: {} }),
+    );
+  });
+  await page.reload();
+  await bootToTitle(page);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Digit8');
+  await page.waitForTimeout(650);
+
+  const boss = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const hud = game.scene.getScene('Hud');
+    const scene = game.scene.getScene('Game');
+    return {
+      levelId: scene.levelDef.id,
+      hasWarden: scene.groups.enemies.getChildren().some((enemy: any) => typeof enemy.remainingHealth === 'number'),
+      healthBarVisible: hud.bossLabel.visible,
+    };
+  });
+
+  expect(boss.levelId).toBe('3-2');
+  expect(boss.hasWarden).toBe(true);
+  expect(boss.healthBarVisible).toBe(true);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('authored NPC dialogue remains available when the AI gateway is offline', async ({ page }) => {
+  await page.route('**/llm/**', (route) => route.abort());
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'decodify.save.v1',
+      JSON.stringify({ version: 1, unlocked: ['1-1', '1-2'], best: {} }),
+    );
+  });
+  await page.reload();
+  await bootToTitle(page);
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(300);
+  await page.keyboard.press('Digit2');
+  await page.waitForTimeout(650);
+
+  const dialogue = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    const npc = scene.groups.npcs.getChildren()[0];
+    return { active: game.scene.isActive('Game'), name: npc?.npcName ?? '', lines: npc?.lines ?? [] };
+  });
+
+  expect(dialogue.active).toBe(true);
+  expect(dialogue.lines.length).toBeGreaterThan(0);
+  expect(dialogue.name).toBe('Keeper');
+  expect(dialogue.lines[0]).toContain('KIP');
+});
+
+test('settings persist audio and reduced-effects preferences', async ({ page }) => {
+  await page.setViewportSize({ width: 960, height: 540 });
+  await bootToTitle(page);
+  const canvas = page.locator('canvas');
+  await canvas.click({ position: { x: 850, y: 54 } });
+  await page.waitForTimeout(200);
+  await canvas.click({ position: { x: 714, y: 206 } });
+  await canvas.click({ position: { x: 714, y: 264 } });
+  await canvas.click({ position: { x: 480, y: 384 } });
+  await canvas.click({ position: { x: 480, y: 430 } });
+  await canvas.click({ position: { x: 480, y: 480 } });
+  await page.waitForTimeout(200);
+
+  const saved = await page.evaluate(() => ({
+    audio: JSON.parse(localStorage.getItem('decodify.audio.v1') ?? '{}'),
+    preferences: JSON.parse(localStorage.getItem('decodify.preferences.v1') ?? '{}'),
+  }));
+  expect(saved.audio.music).toBeGreaterThan(0.48);
+  expect(saved.audio.sfx).toBeGreaterThan(0.82);
+  expect(saved.audio.muted).toBe(true);
+  expect(saved.preferences.reducedEffects).toBe(true);
+});
+
+test('touch layout creates all four on-screen controls in mobile portrait', async ({ browser }) => {
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    deviceScaleFactor: 1,
+    isMobile: true,
+    hasTouch: true,
+  });
+  const page = await context.newPage();
+  try {
+    await bootToLevel(page);
+    const controls = await page.evaluate(() => {
+      const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+      const hud = game.scene.getScene('Hud');
+      return hud.children.list.filter((item: any) => item.type === 'Arc' && item.input).length;
+    });
+    expect(controls).toBeGreaterThanOrEqual(4);
+  } finally {
+    await context.close();
+  }
+});
+
+test('pause restart and quit return to a clean level-select state', async ({ page }) => {
+  await bootToLevel(page);
+  await page.keyboard.press('Escape');
+  await page.waitForTimeout(200);
+  await page.keyboard.press('R');
+  await page.waitForTimeout(700);
+  expect(await activeScenes(page)).toContain('Game');
+  expect(await activeScenes(page)).toContain('Hud');
+
+  await page.keyboard.press('P');
+  await page.waitForTimeout(200);
+  await page.keyboard.press('Q');
+  await page.waitForTimeout(350);
+  expect(await activeScenes(page)).toContain('LevelSelect');
+  expect(await activeScenes(page)).not.toContain('Game');
 });

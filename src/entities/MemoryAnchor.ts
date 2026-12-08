@@ -19,10 +19,24 @@ export class MemoryAnchor extends Phaser.Physics.Arcade.Sprite {
     scene.groups.anchors.add(this);
   }
 
+  restore(): void {
+    this.activated = true;
+    this.setTint(0xffd166);
+    this.setScale(1.12);
+  }
+
   activate(): boolean {
     if (this.activated) return false;
     this.activated = true;
     this.setTint(0xffd166);
+    this.scene.tweens.add({
+      targets: this,
+      alpha: { from: 0.65, to: 1 },
+      scale: { from: 0.9, to: 1.18 },
+      duration: 260,
+      yoyo: true,
+      repeat: 1,
+    });
     this.scene.tweens.add({
       targets: this,
       y: this.y - 5,

@@ -1,130 +1,130 @@
-# Decodify: Restore the Living Archive
+# Decodify — Restore the Living Archive
 
-Decodify is an original 2D Phaser 3 + TypeScript platform adventure set inside a living machine archive. The courier KIP traverses corrupted sectors, restores memory signals and opens routes to the Broken Core.
+**Decodify** is a complete, data-driven 2D platform adventure built with Phaser 3.90, TypeScript and Vite. Play as **KIP**, a small archive courier, and restore the Living Archive across three corrupted sectors while using Decode Dash, Memory Anchors and optional memory fragments to navigate the Fray.
 
-Two levels, three lives, coins, stompable enemies, springs, moving platforms, NPCs with dialogue, a level validator, and a live physics tuning panel already work out of the box. Every feature is either JSON data or a small module you can extend.
+The project is designed as a self-contained browser game: artwork and its ambient synth score are generated locally at runtime, so the core game has no required third-party asset downloads, API keys or external services.
 
-## Prerequisites and quickstart
+## Game content
 
-Install **Node 22.12+ LTS** before the hackathon starts (`node -v` to verify).
+| World | Identity | Levels |
+| --- | --- | --- |
+| **Seed Archive** | Open meadow, signal grass, first enemies and dash discovery | 1-1 Awakening · 1-2 Signal Crossing · 1-3 First Gate · 1-4 Frayed Roots |
+| **Voltage Vault** | Purple/copper machinery, rhythm hazards, shielded enemies and moving routes | 2-1 Pulse Chamber · 2-2 Split Circuit |
+| **Broken Core** | Graphite/red endgame sector, combined enemy patterns and the final Warden | 3-1 Last Memory · 3-2 Core Warden |
+
+Every level is authored as rectangular JSON data and registered through `src/levels/worlds.ts`. Each level has a goal and three optional memory fragments. Completing a level unlocks the next route and records the best score and shard count.
+
+## Core features
+
+- **KIP movement:** acceleration-based running, variable-height jump, coyote time, jump buffering, directional ground dash and one air dash.
+- **Recovery:** three lives, Memory Anchor checkpoints and safe level restart behavior.
+- **Enemy cast:** Rattlebit patrols, Needlewing flight, Shield Mite guard/stagger behavior, Fray Bulb rhythm hazards and the multi-hit Archive Warden.
+- **Traversal:** springs, one-way platforms, moving platforms, coins, hidden memory fragments and optional routes.
+- **Progression:** world-grouped level select, locked/unlocked routes, persistent best scores, shard counts, result ranks and next-level flow.
+- **Presentation:** world-specific palettes, parallax environments, procedural pixel-art textures, player state animations, particles, transitions, boss health bar and synthesized music/SFX.
+- **Accessibility:** keyboard and touch controls, persistent audio levels/mute and a reduced-effects setting.
+- **Optional runtime AI:** context-aware Archive NPC dialogue with authored fallback lines. AI is never required to boot, play or complete the game.
+
+## Requirements and quick start
+
+- Node.js **22.12 or newer**
+- npm (included with Node.js)
 
 ```bash
-npm install
+npm ci
 npm run dev
 ```
 
-On Windows PowerShell, if `npm` fails with a script execution policy error, run `npm.cmd` (or use Command Prompt or Git Bash). Open the printed URL, press Enter twice, and play.
-
-## Keep the name
-
-The game must remain named **Decodify** across the title screen, browser tab (`index.html`), this README heading, and `package.json`. Change the levels, hero, story, mechanics, art, and audio, but keep the name so judging compares every team against the same baseline.
+Open the local URL printed by Vite. On Windows PowerShell, use `npm.cmd` if script execution policy blocks `npm`.
 
 ## Controls
 
-| Action | Keys |
-| :--- | :--- |
-| Move | `A` / `D` or Left / Right |
-| Jump | `Space`, `W`, `Z`, or Up |
-| Dash | `Shift` or `X` |
-| Pause | `Esc` or `P` |
-| Restart level | `R` |
-| Unlock all levels (Level Select) | `U` |
-| Tuning panel | `~` (backtick) |
-| Erase saved progress | `R` twice on the title screen |
+| Action | Keyboard |
+| --- | --- |
+| Move | `A` / `D` or `←` / `→` |
+| Jump | `Space`, `W`, `Z` or `↑` |
+| Directional dash | `Shift` or `X` |
+| Pause / resume | `Esc` or `P` |
+| Restart current level | `R` |
+| Level select: quick play | `1`–`8` |
+| Level select: unlock all (QA shortcut) | `U` |
+| Live physics tuning panel | `` ` `` (backtick) |
+| Erase progress | Press `R` twice on the title screen |
 
-Touch devices get on-screen controls automatically. The base game ships silent on purpose; adding sound and music is [Challenge 11](docs/CHALLENGES.md#challenge-11--give-it-a-voice).
+Touch devices show on-screen movement, jump and dash controls automatically. The HUD pause control is also touch-accessible.
 
-## Hackathon rules and judging
+## Build and QA
 
-- **Time and cutoff:** 5 hours. The top 50 teams qualify for the Onsite Final.
-- **AI coding assistants:** Cursor, Copilot, Claude, Codex, and similar tools are allowed. Test and understand every change you submit.
-- **Originality rule:** Copying tutorial examples from [docs/CHALLENGES.md](docs/CHALLENGES.md) (`Bouncer`, `Gem`, `npc.keeper`) unchanged only meets the minimum `R3`/`R4` baseline. High Creativity scores require original mechanics, enemies, level design, or visual identity.
-- **Deliverables:** Your GitHub repository (or project folder), a **2 to 5 minute demo or explanatory video** showing your changes and gameplay, and a short change summary in your README (plus offline AI proof if you implement the AI track; a live URL is optional).
+```bash
+npm run validate    # validate all shipped level JSON
+npm run typecheck   # strict TypeScript check
+npm test            # Vitest unit tests
+npm run build       # typecheck + production Vite build
+npm run check       # identity, secret scan, validate, typecheck, tests and build
+npx playwright install chromium  # one-time browser install
+npm run test:e2e    # Playwright browser smoke/mechanic tests
+```
 
-### Scoring rubric (100% Base + Up to 15% Bonus)
+`npm run check` intentionally does not claim to replace manual playtesting. Before release, play every route with keyboard and touch, verify checkpoints and boss timing, inspect the browser console, and test the production build at desktop and mobile aspect ratios.
 
-| Criterion | Weight | What judges look for |
-| :--- | :---: | :--- |
-| Gameplay and Fun | 30% | Playable, readable, fair progression, enjoyable for a first-time player |
-| Technical Execution | 25% | Clean data-driven code, zero console errors, passes `npm run check` |
-| Creativity and Identity | 25% | Original mechanics, enemies, level ideas, art, or theme |
-| Craft and Polish | 20% | Controls, visual readability, juice, feedback, audio |
-| AI Integration (Optional Bonus) | Up to +15% | Runtime AI feature (dialogue, levels, cast) with graceful offline fallback |
+## Deploy
 
-A strong non-AI game competes at full 100% weight. If you add AI, the game must still boot and finish with the AI gateway switched off.
+### Static hosting (AI fallback mode)
 
-## What is in the box
+The production output is `dist/`. Deploy that folder to any static host. The Vite config uses a relative asset base, so the build can be hosted at a domain root or a subpath.
 
-- **1-1 "Awakening"**, **1-2 "Signal Crossing"**, **1-3 "First Gate"**, and **1-4 "Frayed Roots"**, plus `_template.json` for new levels.
-- **Dash** for ground and one-air movement, with keyboard and touch controls.
-- **Memory Anchors** that preserve a safe respawn position within a level.
-- **Needlewing and Fray Bulb** enemies with distinct movement and hazard behavior.
-- **Procedural canvas art** in `src/core/textures.ts`, plus ready-to-load PNG examples in `public/assets/`.
-- **Live tuning panel** (`~`) to adjust gravity, jump height, and acceleration during play.
-- **Level validator** (`npm run validate`) checking ragged maps, unknown legend characters, spawns inside walls, and missing goals.
-- **Unit and E2E tests** via Vitest and Playwright (`tests/`).
-- **Optional AI seam** in `src/ai/client.ts` (`ask`, `askJson`, `askLines`, `25 s` timeout) wired through Vite's `/llm` dev proxy for FreeLLMAPI or any OpenAI-compatible `/v1` endpoint. Read [docs/AI.md](docs/AI.md) before using it.
+```bash
+npm run build
+npm run preview
+```
 
-## Project map
+Vercel, Netlify, GitHub Pages and other static hosts can serve the core game. If no server-side AI proxy is configured, Archive NPCs use their authored dialogue automatically.
+
+### Vercel with optional AI dialogue
+
+The repository includes a same-origin serverless proxy at `api/llm.ts` and a rewrite in `vercel.json`. Configure these as **server-side** Vercel environment variables:
+
+- `FREELLMAPI_URL` — OpenAI-compatible provider base URL ending in `/v1`
+- `FREELLMAPI_API_KEY` — provider key (keep private; never prefix it with `VITE_`)
+- `VITE_AI_MODEL` — model/router name, if required by your provider
+
+The browser calls `/llm/v1/chat/completions`; the serverless function attaches the private key. Local development uses the Vite `/llm` proxy with the same server-only variables in `.env.local`. See [docs/AI.md](docs/AI.md).
+
+## Repository map
 
 ```text
 src/
-  main.ts                 Phaser config + scene list
-  types.ts                shared, Phaser-free data types
-  ai/client.ts            optional OpenAI-compatible client (unused by default)
-  config/                 game size, depth, physics tuning, themes
-  core/                   event bus, entity registry, procedural art, animations
-  content/                hero spec + custom entity registrations
-  data/legend.ts          map character -> tile kind rules
-  entities/               Player, Enemy, Walker, Coin, Npc, Goal, MovingPlatform
-  levels/                 worlds.ts + world1/*.json
-  scenes/                 Boot, Title, LevelSelect, Game, HUD, Pause, Result
-  systems/                input, save, run state, level builder
-  ui/                     Button, TuningPanel, TouchControls
-  utils/                  math, level validation
-public/
-  assets/                 custom character PNGs
-  audio/                  optional sound files (Challenge 11)
-scripts/
-  validate-levels.ts      level JSON validator
-  verify-submission.ts    one-command pre-submission check (npm run check)
-docs/                     CHALLENGES.md, CHARACTERS.md, AI.md, EXTENDING.md, LEVEL_FORMAT.md, TUNING.md, ASSETS.md, Decodify_Problem_Statement.pdf
+  ai/            OpenAI-compatible dialogue client
+  config/        resolution, physics, world palettes
+  content/       KIP spec and entity registrations
+  core/          event bus, registry, generated textures, animation, parallax
+  data/          tile legend
+  entities/      player, enemies, hazards, collectibles and checkpoints
+  levels/        world registry and eight JSON level maps
+  scenes/        boot/title, level select, gameplay, HUD, pause, settings, result
+  systems/       audio, game state, input, save, level construction, preferences
+  ui/            buttons, touch controls and live tuning panel
+  utils/         math and level validation
+api/             Vercel server-side AI proxy
+public/          optional sample art and audio guidance
+scripts/         level validator and submission checks
+tests/           Vitest unit tests and Playwright E2E tests
+docs/             level format, tuning, assets, AI and extension references
 ```
 
-## Common tasks
+## Credits and asset notes
 
-| I want to... | Do this |
-| :--- | :--- |
-| Draw a character | Put art in `public/assets/`, load in `PreloadScene`, point a texture key at it |
-| Change the hero's look | Draw a 256x32 sheet and point `PLAYER_SPEC.texture` at it |
-| Change how the hero moves | Subclass `Player` and return it from `createPlayer` |
-| Add an NPC | Add `"type": "npc.keeper"` in level JSON, or register a type in `src/content/index.ts` |
-| Add an enemy | Copy `Walker`, change `tick()`, register in `src/content/index.ts` |
-| Add a level | Copy `_template.json`, import and add it in `src/levels/worlds.ts` |
-| Change physics feel | Press `~` and tune live, then copy values into `src/config/physics.ts` |
-| Add sound | Follow [CHALLENGES.md](docs/CHALLENGES.md#challenge-11--give-it-a-voice) |
-| Add runtime AI (Bonus) | Follow [docs/AI.md](docs/AI.md) |
+- Game, character designs, level layouts and procedural visual/audio presentation are authored within this project.
+- Runtime engine: [Phaser](https://phaser.io/) 3.90.
+- Build tooling: TypeScript and Vite.
+- No external music or sound-effect files are required; the score and cues are synthesized in the browser.
 
-## Scripts and submission check
+## Release checklist
 
-Run `npm run check` before submitting. It verifies that the `Decodify` name is intact, checks `src/` for hardcoded API keys, and runs `validate`, `typecheck`, `test`, and `build`.
-
-| Command | What it does |
-| :--- | :--- |
-| `npm run dev` | Start Vite dev server with hot reload |
-| `npm run check` | Run Decodify identity check, secret scan, `validate`, `typecheck`, `test`, and `build` |
-| `npm run build` | Type-check and build static files into `dist/` |
-| `npm run preview` | Serve the production build locally |
-| `npm run typecheck` | Run `tsc --noEmit` |
-| `npm test` | Run Vitest unit tests |
-| `npm run test:e2e` | Run Playwright smoke test (`npx playwright install chromium` once) |
-| `npm run validate` | Validate every level JSON |
-| `npm run format` | Run Prettier across the project |
-
-## Deploying (optional)
-
-`vite.config.ts` sets `base: './'`, so `dist/` works on Vercel, Netlify, or GitHub Pages. Never commit `.env.local` or put real provider keys in `VITE_` variables.
-
-## Note for organizers and judges
-
-Read [docs/Decodify_Problem_Statement.pdf](docs/Decodify_Problem_Statement.pdf) and [docs/CHALLENGES.md](docs/CHALLENGES.md) before kickoff. On Level Select, press **`U`** to unlock every level in a team's build immediately so you can reach custom levels in seconds.
+- [ ] `npm run check` passes on a clean install.
+- [ ] `npm run test:e2e` passes with Chromium installed.
+- [ ] All eight levels have been manually completed on desktop.
+- [ ] Touch controls and mobile portrait/landscape layouts have been checked.
+- [ ] Audio mute/levels, reduced effects, pause, restart and saved progression have been checked after reload.
+- [ ] AI-on and AI-off behavior have been demonstrated if the optional AI track is enabled.
+- [ ] Record a 2–5 minute gameplay demo and capture the title, three worlds, a checkpoint and the Warden encounter.
