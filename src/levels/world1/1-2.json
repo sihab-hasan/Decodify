@@ -1,7 +1,7 @@
 {
   "id": "1-2",
   "world": 1,
-  "name": "The Toolkit",
+  "name": "Signal Crossing",
   "theme": "dusk",
   "playerStart": {
     "x": 2,
@@ -40,9 +40,9 @@
       "y": 14,
       "name": "Keeper",
       "lines": [
-        "Welcome to the workshop!",
-        "Open src/content/index.ts to add your own rules.",
-        "The spring over there is very proud of itself."
+        "KIP, the Seed Archive is waking.",
+        "Restore the signal beacons ahead.",
+        "The transit plate will carry you across."
       ]
     },
     {

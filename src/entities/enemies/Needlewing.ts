@@ -10,7 +10,7 @@ export interface NeedlewingOptions {
 
 /** A telegraphed flying patrol that traces a fixed vertical route. */
 export class Needlewing extends Enemy {
-  private readonly originY: number;
+  private readonly homeY: number;
   private readonly range: number;
   private readonly verticalRate: number;
   private readonly phase: number;
@@ -23,7 +23,7 @@ export class Needlewing extends Enemy {
     options: NeedlewingOptions = {},
   ) {
     super(scene, x, y, TEX.needlewing, 0);
-    this.originY = y;
+    this.homeY = y;
     this.range = Math.max(24, options.range ?? 72);
     this.verticalRate = Math.max(0.001, options.speed ?? 1.8);
     this.phase = options.phase ?? 0;
@@ -38,7 +38,7 @@ export class Needlewing extends Enemy {
   protected override tick(_time: number, delta: number): void {
     this.elapsed += delta / 1000;
     const angle = this.elapsed * this.verticalRate + this.phase;
-    const nextY = this.originY + Math.sin(angle) * this.range;
+    const nextY = this.homeY + Math.sin(angle) * this.range;
     this.y = nextY;
 
     const velocity = Math.cos(angle) * this.range * this.verticalRate;
