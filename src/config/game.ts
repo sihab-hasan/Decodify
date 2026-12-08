@@ -38,8 +38,10 @@ export const SCENES = {
   GAME: 'Game',
   HUD: 'Hud',
   PAUSE: 'Pause',
+  SETTINGS: 'Settings',
   RESULT: 'Result',
 } as const;
 
 export const SAVE_KEY = 'decodify.save.v1';
+export const AUDIO_SETTINGS_KEY = 'decodify.audio.v1';
 export const TUNING_KEY = 'decodify.tuning.v1';

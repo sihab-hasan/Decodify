@@ -7,6 +7,8 @@ import { createBackground } from '@/core/background';
 import { createGameTextures } from '@/core/textures';
 import { PLAYER_SPEC } from '@/content/player';
 import { save } from '@/systems/SaveManager';
+import { audio } from '@/systems/AudioManager';
+import { Button } from '@/ui/Button';
 
 /**
  * Boot: build the generated art and restore tuning, then move on.
@@ -21,6 +23,7 @@ export class BootScene extends Phaser.Scene {
 
   create(): void {
     loadTuningOverrides();
+    audio.apply(this);
     createGameTextures(this);
     this.scene.start(SCENES.PRELOAD);
   }
@@ -143,10 +146,25 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setShadow(0, 3, '#00000066', 6);
 
+    new Button(this, centerX, 452, 'Play', {
+      primary: true,
+      width: 170,
+      height: 42,
+      onClick: () => this.play(),
+    });
+    new Button(this, GAME.WIDTH - 110, 54, 'Settings', {
+      width: 150,
+      height: 38,
+      onClick: () => {
+        this.scene.pause();
+        this.scene.launch(SCENES.SETTINGS, { returnTo: SCENES.TITLE });
+      },
+    });
+
     this.add
       .text(
         centerX,
-        444,
+        490,
         'A / D  move   ·   SPACE  jump   ·   SHIFT / X  dash   ·   ESC  pause',
         {
           fontFamily: GAME.MONO,
@@ -157,7 +175,7 @@ export class TitleScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.footer = this.add
-      .text(centerX, GAME.HEIGHT - 28, 'ARCHIVE BUILD 1.0   ·   R resets saved progress', {
+      .text(centerX, GAME.HEIGHT - 12, 'ARCHIVE BUILD 1.0   ·   R resets saved progress', {
         fontFamily: GAME.MONO,
         fontSize: '12px',
         color: '#c9d6e8',
@@ -166,7 +184,6 @@ export class TitleScene extends Phaser.Scene {
 
     this.input.keyboard?.on('keydown-ENTER', () => this.play());
     this.input.keyboard?.on('keydown-SPACE', () => this.play());
-    this.input.once('pointerdown', () => this.play());
     this.input.keyboard?.on('keydown-R', () => this.resetProgress());
   }
 

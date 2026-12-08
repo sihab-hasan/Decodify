@@ -36,6 +36,7 @@
     { "type": "coin", "x": 22, "y": 9 },
     { "type": "coin", "x": 23, "y": 9 },
     { "type": "enemy.rattlebit", "x": 29, "y": 13 },
+    { "type": "enemy.shieldmite", "x": 36, "y": 13 },
     { "type": "platform.moving", "x": 32, "y": 12, "dx": 4, "dy": 0, "speed": 85 },
     { "type": "goal", "x": 43, "y": 13 }
   ]

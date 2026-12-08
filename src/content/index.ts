@@ -6,7 +6,9 @@ import { Npc } from '@/entities/Npc';
 import { Walker } from '@/entities/enemies/Walker';
 import { Needlewing } from '@/entities/enemies/Needlewing';
 import { FrayBulb } from '@/entities/FrayBulb';
+import { ShieldMite } from '@/entities/enemies/ShieldMite';
 import { MemoryAnchor } from '@/entities/MemoryAnchor';
+import { ArchiveWarden } from '@/entities/enemies/ArchiveWarden';
 
 /**
  * ┌──────────────────────────────────────────────────────────────────┐
@@ -30,12 +32,20 @@ registerEntity('enemy.walker', (scene, spec) => new Walker(scene, spec.x, spec.y
 
 registerEntity('enemy.rattlebit', (scene, spec) => new Walker(scene, spec.x, spec.y));
 
+registerEntity('enemy.shieldmite', (scene, spec) =>
+  new ShieldMite(scene, spec.x, spec.y),
+);
+
 registerEntity('enemy.needlewing', (scene, spec) =>
   new Needlewing(scene, spec.x, spec.y, {
     range: Number(spec.range ?? 72),
     speed: Number(spec.speed ?? 1.8),
     phase: Number(spec.phase ?? 0),
   }),
+);
+
+registerEntity('enemy.archivewarden', (scene, spec) =>
+  new ArchiveWarden(scene, spec.x, spec.y),
 );
 
 registerEntity('hazard.fraybulb', (scene, spec) =>

@@ -25,6 +25,8 @@ export const TEX = {
   needlewing: 'needlewing',
   frayBulb: 'fray-bulb',
   memoryAnchor: 'memory-anchor',
+  shieldMite: 'shield-mite',
+  warden: 'archive-warden',
   particle: 'particle',
   tileGrass: 'tile-grass',
   tileDirt: 'tile-dirt',
@@ -392,6 +394,72 @@ function drawMemoryAnchor(ctx: Ctx): void {
   ctx.stroke();
 }
 
+function drawShieldMite(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 32, 32);
+
+  ctx.fillStyle = '#183747';
+  rounded(ctx, 7, 13, 18, 15, 7);
+  ctx.fill();
+
+  ctx.fillStyle = '#4e91a5';
+  rounded(ctx, 9, 10, 14, 14, 6);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffd166';
+  circle(ctx, 12, 16, 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff4d6';
+  circle(ctx, 21, 16, 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#94d5d5';
+  rounded(ctx, 3, 8, 8, 18, 4);
+  ctx.fill();
+  ctx.fillStyle = '#d7fbf4';
+  rounded(ctx, 5, 10, 4, 14, 3);
+  ctx.fill();
+
+  ctx.fillStyle = '#183747';
+  rounded(ctx, 8, 27, 7, 4, 2);
+  ctx.fill();
+  rounded(ctx, 18, 27, 7, 4, 2);
+  ctx.fill();
+}
+
+function drawArchiveWarden(ctx: Ctx): void {
+  ctx.clearRect(0, 0, 64, 64);
+
+  ctx.fillStyle = '#183747';
+  rounded(ctx, 8, 14, 48, 46, 16);
+  ctx.fill();
+  ctx.fillStyle = '#5c6670';
+  rounded(ctx, 12, 10, 40, 36, 14);
+  ctx.fill();
+  ctx.fillStyle = '#a5b8c8';
+  rounded(ctx, 16, 14, 32, 22, 10);
+  ctx.fill();
+
+  ctx.fillStyle = '#ffb84d';
+  circle(ctx, 24, 27, 5);
+  ctx.fill();
+  circle(ctx, 40, 27, 5);
+  ctx.fill();
+  ctx.fillStyle = '#fff4d6';
+  circle(ctx, 24, 27, 2);
+  ctx.fill();
+  circle(ctx, 40, 27, 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#ef476f';
+  rounded(ctx, 20, 39, 24, 8, 4);
+  ctx.fill();
+  ctx.fillStyle = '#183747';
+  rounded(ctx, 10, 52, 14, 10, 4);
+  ctx.fill();
+  rounded(ctx, 40, 52, 14, 10, 4);
+  ctx.fill();
+}
+
 function drawHero(ctx: Ctx): void {
   const ink = '#241a12';
   const body = '#58b7c8';
@@ -532,6 +600,9 @@ export function createGameTextures(scene: Phaser.Scene): void {
   makeCanvas(scene, TEX.needlewing, 32, 32, drawNeedlewing);
   makeCanvas(scene, TEX.frayBulb, 32, 32, drawFrayBulb);
   makeCanvas(scene, TEX.memoryAnchor, 32, 32, drawMemoryAnchor);
+  makeCanvas(scene, TEX.shieldMite, 32, 32, drawShieldMite);
+  makeCanvas(scene, TEX.warden, 64, 64, drawArchiveWarden);
+  makeCanvas(scene, TEX.warden, 64, 64, drawArchiveWarden);
   makeCanvas(scene, TEX.coin, 24, 24, drawCoin);
   makeCanvas(scene, TEX.goal, 32, 96, drawGoal);
   makeCanvas(scene, TEX.npc, 32, 32, drawNpc);
