@@ -32,7 +32,6 @@ async function bootToTitle(page: Page): Promise<void> {
     const game = (window as { __DECODIFY__?: { isBooted?: boolean } }).__DECODIFY__;
     return Boolean(game?.isBooted);
   });
-  await page.waitForTimeout(700);
   await expect.poll(() => activeScenes(page)).toContain('Title');
 }
 
@@ -40,15 +39,11 @@ async function bootToLevel(page: Page): Promise<void> {
   await bootToTitle(page);
 
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(400);
-  expect(await activeScenes(page)).toContain('LevelSelect');
+  await expect.poll(() => activeScenes(page)).toContain('LevelSelect');
 
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(700);
-
-  const scenes = await activeScenes(page);
-  expect(scenes).toContain('Game');
-  expect(scenes).toContain('Hud');
+  await expect.poll(() => activeScenes(page)).toContain('Game');
+  await expect.poll(() => activeScenes(page)).toContain('Hud');
 }
 
 async function clickCanvas(page: Page, x: number, y: number): Promise<void> {
@@ -58,6 +53,22 @@ async function clickCanvas(page: Page, x: number, y: number): Promise<void> {
     bounds.x + (bounds.width * x) / 960,
     bounds.y + (bounds.height * y) / 540,
   );
+}
+
+async function clickSceneButton(page: Page, sceneKey: string, label: string): Promise<void> {
+  const position = await page.evaluate(
+    ({ sceneKey, label }) => {
+      const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+      const scene = game?.scene.getScene(sceneKey);
+      const button = scene?.children.list.find((object: any) =>
+        object.list?.some((child: any) => child.text === label),
+      );
+      return button ? { x: button.x as number, y: button.y as number } : null;
+    },
+    { sceneKey, label },
+  );
+  if (!position) throw new Error(`Could not find "${label}" in the ${sceneKey} scene`);
+  await clickCanvas(page, position.x, position.y);
 }
 
 test('boots, starts 1-1, and survives movement input', async ({ page }) => {
@@ -71,6 +82,54 @@ test('boots, starts 1-1, and survives movement input', async ({ page }) => {
   await page.keyboard.up('ArrowRight');
 
   expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('sector map footer controls work when clicked', async ({ page }) => {
+  await bootToTitle(page);
+  await page.keyboard.press('Enter');
+  await expect.poll(() => activeScenes(page)).toContain('LevelSelect');
+
+  await clickSceneButton(page, 'LevelSelect', 'NEXT →');
+  let selected = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    return game.scene.getScene('LevelSelect').selected as number;
+  });
+  expect(selected).toBe(1);
+
+  await clickSceneButton(page, 'LevelSelect', '← PREV');
+  selected = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    return game.scene.getScene('LevelSelect').selected as number;
+  });
+  expect(selected).toBe(0);
+
+  await clickSceneButton(page, 'LevelSelect', 'M MUTE');
+  expect(await page.evaluate(() => localStorage.getItem('decodify.audio.v1'))).toBe('1');
+
+  await clickSceneButton(page, 'LevelSelect', 'U UNLOCK ALL');
+  await expect.poll(() => activeScenes(page)).toContain('LevelSelect');
+  const unlocked = await page.evaluate(() => {
+    const save = JSON.parse(localStorage.getItem('decodify.save.v1') ?? 'null');
+    return save?.unlocked as string[];
+  });
+  expect(unlocked).toContain('1-2');
+
+  await clickSceneButton(page, 'LevelSelect', '1-9 QUICK PLAY');
+  await expect.poll(() => activeScenes(page)).toContain('Game');
+  await page.keyboard.press('P');
+  await expect.poll(() => activeScenes(page)).toContain('Pause');
+  await clickCanvas(page, 480, 328);
+  await expect.poll(() => activeScenes(page)).toContain('LevelSelect');
+
+  await clickSceneButton(page, 'LevelSelect', 'ENTER PLAY');
+  await expect.poll(() => activeScenes(page)).toContain('Game');
+  await page.keyboard.press('P');
+  await expect.poll(() => activeScenes(page)).toContain('Pause');
+  await clickCanvas(page, 480, 328);
+  await expect.poll(() => activeScenes(page)).toContain('LevelSelect');
+
+  await clickSceneButton(page, 'LevelSelect', 'ESC BACK');
+  await expect.poll(() => activeScenes(page)).toContain('Title');
 });
 
 test('holding jump auto-jumps on landing', async ({ page }) => {

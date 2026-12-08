@@ -8,6 +8,7 @@ import { TEX } from '@/core/textures';
 import { WORLDS, type World } from '@/levels/worlds';
 import { save } from '@/systems/SaveManager';
 import { gameState } from '@/systems/GameState';
+import { Button } from '@/ui/Button';
 import type { LevelDef } from '@/types';
 
 interface Card {
@@ -117,20 +118,34 @@ export class LevelSelectScene extends Phaser.Scene {
       worldIndex += 1;
     }
 
-    this.add
-      .text(
-        GAME.WIDTH / 2,
-        470,
-        '← →  select      ENTER  play      1-9  quick play      U  unlock all      ESC  back      M  mute',
-        { fontFamily: GAME.MONO, fontSize: '10px', color: css(PAL.mist) },
-      )
-      .setOrigin(0.5);
+    const controls = [
+      { label: '← PREV', width: 86, onClick: () => this.move(-1, false) },
+      { label: 'NEXT →', width: 86, onClick: () => this.move(1, false) },
+      { label: 'ENTER PLAY', width: 108, onClick: () => this.startSelected(false) },
+      { label: '1-9 QUICK PLAY', width: 148, onClick: () => this.startSelected(false) },
+      { label: 'U UNLOCK ALL', width: 132, onClick: () => this.unlockAll(false) },
+      { label: 'ESC BACK', width: 96, onClick: () => this.backToTitle(false) },
+      { label: 'M MUTE', width: 80, onClick: () => audio.toggleMute() },
+    ];
+    const controlGap = 8;
+    const controlsWidth =
+      controls.reduce((sum, control) => sum + control.width, 0) +
+      controlGap * (controls.length - 1);
+    let controlX = (GAME.WIDTH - controlsWidth) / 2;
+    for (const control of controls) {
+      new Button(this, controlX + control.width / 2, 470, control.label, {
+        width: control.width,
+        height: 32,
+        onClick: control.onClick,
+      });
+      controlX += control.width + controlGap;
+    }
 
     this.add
       .text(
         GAME.WIDTH / 2,
         500,
-        'S  rank = every shard recovered      DASH  SHIFT      DECODE  E',
+        'CLICK A SECTOR OR USE THE KEYBOARD SHORTCUTS      DASH  SHIFT      DECODE  E',
         { fontFamily: GAME.MONO, fontSize: '9px', color: css(PAL.faint) },
       )
       .setOrigin(0.5);
@@ -141,16 +156,9 @@ export class LevelSelectScene extends Phaser.Scene {
     this.input.keyboard?.on('keydown-RIGHT', () => this.move(1));
     this.input.keyboard?.on('keydown-ENTER', () => this.startSelected());
     this.input.keyboard?.on('keydown-SPACE', () => this.startSelected());
-    this.input.keyboard?.on('keydown-U', () => {
-      save.unlockAll(WORLDS.flatMap((w) => w.levels.map((l) => l.id)));
-      audio.sfx('ui');
-      this.scene.restart();
-    });
+    this.input.keyboard?.on('keydown-U', () => this.unlockAll());
     this.input.keyboard?.on('keydown-M', () => audio.toggleMute());
-    this.input.keyboard?.on('keydown-ESC', () => {
-      audio.sfx('ui');
-      this.scene.start(SCENES.TITLE);
-    });
+    this.input.keyboard?.on('keydown-ESC', () => this.backToTitle());
     this.input.keyboard?.on('keydown', (event: KeyboardEvent) => {
       const match = /^Digit([1-9])$/.exec(event.code);
       if (!match) return;
@@ -293,12 +301,12 @@ export class LevelSelectScene extends Phaser.Scene {
     });
   }
 
-  private move(delta: number): void {
+  private move(delta: number, playSound = true): void {
     this.select(this.selected + delta);
-    audio.sfx('ui');
+    if (playSound) audio.sfx('ui');
   }
 
-  private startSelected(): void {
+  private startSelected(playSound = true): void {
     const card = this.cards[this.selected];
     if (!card) return;
 
@@ -308,10 +316,21 @@ export class LevelSelectScene extends Phaser.Scene {
       return;
     }
 
-    audio.sfx('ui');
+    if (playSound) audio.sfx('ui');
     audio.startMusic('sector');
     gameState.startRun(card.level.id);
     this.cameras.main.fadeOut(180, 3, 5, 10);
     this.time.delayedCall(180, () => this.scene.start(SCENES.GAME, { levelId: card.level.id }));
+  }
+
+  private unlockAll(playSound = true): void {
+    save.unlockAll(WORLDS.flatMap((world) => world.levels.map((level) => level.id)));
+    if (playSound) audio.sfx('ui');
+    this.scene.restart();
+  }
+
+  private backToTitle(playSound = true): void {
+    if (playSound) audio.sfx('ui');
+    this.scene.start(SCENES.TITLE);
   }
 }
