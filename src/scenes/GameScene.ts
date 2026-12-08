@@ -256,7 +256,7 @@ export class GameScene extends Phaser.Scene {
 
     save.recordBest(this.levelDef.id, {
       coins: gameState.levelCoins,
-      score: gameState.score,
+      score: gameState.levelScore,
     });
 
     const next = nextLevel(this.levelDef.id);
