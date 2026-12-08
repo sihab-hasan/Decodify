@@ -1,8 +1,8 @@
-# Decodify — a platformer starter kit
+# Decodify: Restore the Living Archive
 
-A small, **complete** 2D platformer you can read in an afternoon and change in
-minutes. It exists so a workshop can go from “I have an idea for a character”
-to “it is in the game” without fighting a build system.
+Decodify is an original 2D Phaser 3 + TypeScript platform adventure set inside
+the Living Archive. Restore corrupted sectors, cross the Fray and recover the
+signal beacons with KIP.
 
 Two levels, three lives, coins, stompable enemies, springs, moving platforms,
 NPCs with dialogue, a level validator, and a live physics tuning panel.

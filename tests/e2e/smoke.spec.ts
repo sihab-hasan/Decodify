@@ -64,6 +64,70 @@ test('boots, starts 1-1, and survives movement input', async ({ page }) => {
   expect(errors, errors.join('\n')).toEqual([]);
 });
 
+test('dash accelerates the player in the facing direction', async ({ page }) => {
+  const errors = collectErrors(page);
+  await bootToLevel(page);
+
+  await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    scene.player.body.setVelocity(0, 0);
+  });
+
+  await page.keyboard.down('ArrowRight');
+  await page.waitForTimeout(100);
+  await page.keyboard.press('Shift');
+  await page.waitForTimeout(60);
+
+  const dash = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    return {
+      vx: scene.player.body.velocity.x,
+      dashing: scene.player.isDashing,
+    };
+  });
+
+  await page.keyboard.up('ArrowRight');
+  expect(dash.dashing).toBe(true);
+  expect(dash.vx).toBeGreaterThan(400);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
+test('Seed Archive levels boot with the enemy cast', async ({ page }) => {
+  const errors = collectErrors(page);
+
+  await page.goto('/');
+  await page.evaluate(() => {
+    localStorage.setItem(
+      'decodify.save.v1',
+      JSON.stringify({ version: 1, unlocked: ['1-1', '1-2', '1-3', '1-4'], best: {} }),
+    );
+  });
+  await page.reload();
+  await bootToTitle(page);
+
+  await page.keyboard.press('Enter');
+  await page.waitForTimeout(400);
+  await page.keyboard.press('Digit4');
+  await page.waitForTimeout(700);
+
+  const result = await page.evaluate(() => {
+    const game = (window as { __DECODIFY__?: any }).__DECODIFY__;
+    const scene = game.scene.getScene('Game');
+    return {
+      levelId: scene?.levelDef?.id ?? null,
+      needlewings: scene?.groups?.enemies?.getLength?.() ?? 0,
+      frayBulbs: scene?.groups?.hazards?.getLength?.() ?? 0,
+    };
+  });
+
+  expect(result.levelId).toBe('1-4');
+  expect(result.needlewings).toBeGreaterThan(0);
+  expect(result.frayBulbs).toBeGreaterThan(0);
+  expect(errors, errors.join('\n')).toEqual([]);
+});
+
 test('completing 1-1 unlocks 1-2 and Enter starts the next level', async ({ page }) => {
   const errors = collectErrors(page);
   await bootToLevel(page);
