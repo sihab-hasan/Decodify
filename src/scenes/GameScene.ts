@@ -203,7 +203,9 @@ export class GameScene extends Phaser.Scene {
     const player = this.player;
     const stomping = player.body.velocity.y > 40 && player.body.bottom <= enemy.body.top + 18;
 
-    if (stomping) {
+    const dashing = player.isDashing;
+
+    if (stomping || dashing) {
       enemy.kill();
       player.bounce();
       gameState.addScore(enemy.points);
@@ -256,7 +258,7 @@ export class GameScene extends Phaser.Scene {
 
     save.recordBest(this.levelDef.id, {
       coins: gameState.levelCoins,
-      score: gameState.score,
+      score: gameState.levelScore,
     });
 
     const next = nextLevel(this.levelDef.id);

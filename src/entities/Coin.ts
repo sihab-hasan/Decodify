@@ -27,12 +27,13 @@ export class Coin extends Phaser.Physics.Arcade.Image {
 
     scene.groups.coins.add(this);
 
-    // A tiny per-coin offset keeps a row of coins from bobbing in lockstep.
+    // Deterministic per-coordinate timing keeps repeated restarts visually stable.
+    const stagger = (Math.abs(Math.round(x) * 7 + Math.round(y) * 11) % 400);
     scene.tweens.add({
       targets: this,
       y: y - 4,
       duration: 700,
-      delay: Math.random() * 400,
+      delay: stagger,
       yoyo: true,
       repeat: -1,
       ease: 'Sine.easeInOut',

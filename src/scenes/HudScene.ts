@@ -16,6 +16,7 @@ export class HudScene extends Phaser.Scene {
   private coinsText!: Phaser.GameObjects.Text;
   private scoreText!: Phaser.GameObjects.Text;
   private livesText!: Phaser.GameObjects.Text;
+  private dashText!: Phaser.GameObjects.Text;
   private toast!: Phaser.GameObjects.Text;
   private touch?: TouchControls;
   private unsubscribers: Array<() => void> = [];
@@ -23,6 +24,17 @@ export class HudScene extends Phaser.Scene {
 
   constructor() {
     super(SCENES.HUD);
+  }
+
+  override update(time: number): void {
+    const gameScene = this.scene.manager.getScene(SCENES.GAME) as
+      | (Phaser.Scene & { player?: { dashReady: (now: number) => boolean } })
+      | null;
+    const player = gameScene?.player;
+    if (!player) return;
+    const ready = player.dashReady(time);
+    this.dashText.setText(ready ? 'DASH READY' : 'DASH');
+    this.dashText.setColor(ready ? '#7ef2d0' : '#7d8ea6');
   }
 
   create(data: { levelId?: string }): void {
@@ -60,6 +72,15 @@ export class HudScene extends Phaser.Scene {
     this.livesText = this.add
       .text(GAME.WIDTH - 62, 27, '', { fontFamily: GAME.FONT, fontSize: '20px', color: '#ff8ba5' })
       .setOrigin(1, 0.5)
+      .setDepth(DEPTH.hud);
+
+    this.dashText = this.add
+      .text(GAME.WIDTH - 136, 27, 'DASH READY', {
+        fontFamily: GAME.MONO,
+        fontSize: '11px',
+        color: '#7ef2d0',
+      })
+      .setOrigin(0.5)
       .setDepth(DEPTH.hud);
 
     this.add

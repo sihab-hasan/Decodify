@@ -37,6 +37,7 @@ same workshop baseline, and judging compares like with like.
 | -------------------- | ----------------------------- |
 | Move                 | `A` / `D` or `←` / `→`        |
 | Jump                 | `Space`, `W`, `Z`, or `↑`     |
+| Dash                 | `Shift` or `X`                |
 | Pause                | `Esc` or `P`                  |
 | Restart level        | `R`                           |
 | Tuning panel         | `~` (backtick)                |
