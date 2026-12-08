@@ -4,6 +4,8 @@ import level13 from './world1/1-3.json';
 import level14 from './world1/1-4.json';
 import level21 from './world2/2-1.json';
 import level22 from './world2/2-2.json';
+import level31 from './world3/3-1.json';
+import level32 from './world3/3-2.json';
 import type { LevelDef } from '@/types';
 
 /**
@@ -40,6 +42,14 @@ export const WORLDS: World[] = [
     levels: [
       level21 as unknown as LevelDef,
       level22 as unknown as LevelDef,
+    ],
+  },
+  {
+    id: 3,
+    name: 'Broken Core',
+    levels: [
+      level31 as unknown as LevelDef,
+      level32 as unknown as LevelDef,
     ],
   },
 ];

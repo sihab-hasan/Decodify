@@ -6,16 +6,18 @@ import { Button } from '@/ui/Button';
 export class SettingsScene extends Phaser.Scene {
   private values!: Record<'master' | AudioCategory, Phaser.GameObjects.Text>;
   private muteLabel!: Phaser.GameObjects.Text;
+  private returnTo?: string;
 
   constructor() {
     super(SCENES.SETTINGS);
   }
 
-  create(): void {
+  create(data: { returnTo?: string } = {}): void {
+    this.returnTo = data.returnTo;
     audio.apply(this);
     this.add.rectangle(0, 0, GAME.WIDTH, GAME.HEIGHT, 0x05080d, 0.86).setOrigin(0);
     this.add
-      .rectangle(GAME.WIDTH / 2, GAME.HEIGHT / 2, 520, 400, 0x101a28, 0.98)
+      .rectangle(GAME.WIDTH / 2, GAME.HEIGHT / 2, 520, 440, 0x101a28, 0.98)
       .setStrokeStyle(2, 0x7ef2d0, 0.7);
     this.add
       .text(GAME.WIDTH / 2, 112, 'SETTINGS', {
@@ -77,11 +79,11 @@ export class SettingsScene extends Phaser.Scene {
       width: 180,
       height: 40,
       primary: true,
-      onClick: () => this.scene.stop(),
+      onClick: () => this.close(),
     });
 
     this.refresh();
-    this.input.keyboard?.on('keydown-ESC', () => this.scene.stop());
+    this.input.keyboard?.on('keydown-ESC', () => this.close());
   }
 
   private valueStyle(): Phaser.Types.GameObjects.Text.TextStyle {
@@ -99,5 +101,10 @@ export class SettingsScene extends Phaser.Scene {
       this.values[key].setText(`${Math.round(settings[key] * 100)}%`);
     }
     this.muteLabel.setText(`Audio is ${settings.muted ? 'muted' : 'on'}`);
+  }
+
+  private close(): void {
+    if (this.returnTo) this.scene.resume(this.returnTo);
+    this.scene.stop();
   }
 }

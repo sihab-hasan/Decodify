@@ -1,3 +1,4 @@
+import Phaser from 'phaser';
 import { AUDIO_SETTINGS_KEY } from '@/config/game';
 
 export type AudioCategory = 'music' | 'sfx';
@@ -94,6 +95,7 @@ export class AudioManager {
     if (this.failedKeys.has(key) || !scene.cache.audio.exists(key)) return false;
 
     this.apply(scene);
+    let cleanup: (() => void) | undefined;
     try {
       const sound = scene.sound.add(key, {
         ...config,
@@ -103,8 +105,11 @@ export class AudioManager {
       this.activeSounds.add(active);
       const remove = (): void => {
         this.activeSounds.delete(active);
+        scene.events.off(Phaser.Scenes.Events.SHUTDOWN, remove);
+        sound.off('complete', remove);
         sound.destroy();
       };
+      cleanup = remove;
       sound.once('complete', remove);
       scene.events.once(Phaser.Scenes.Events.SHUTDOWN, remove);
       if (!sound.play()) {
@@ -113,6 +118,7 @@ export class AudioManager {
       }
       return true;
     } catch {
+      cleanup?.();
       return false;
     }
   }
